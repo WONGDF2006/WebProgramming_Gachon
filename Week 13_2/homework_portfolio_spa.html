@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework: Portfolio SPA with React Router</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      figure { margin: 14px 0; }
+      figure img { display: block; width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
+      figure.phone img { max-width: 320px; }
+      figcaption { margin-top: 6px; font-size: .85rem; color: #475569; }
+      .links td:first-child { width: 140px; color: #475569; }
+    </style>
+    <h1>Homework · Portfolio SPA with React Router</h1>
+    <table class="links">
+      <tbody>
+        <tr><td>GitHub repo</td><td><a href="https://github.com/WONGDF2006/portfolio-spa">https://github.com/WONGDF2006/portfolio-spa</a></td></tr>
+        <tr><td>Live site</td><td><a href="https://wongdf2006.github.io/portfolio-spa/">https://wongdf2006.github.io/portfolio-spa/</a></td></tr>
+        <tr><td>Student</td><td>WongDengFoong · 202699475</td></tr>
+      </tbody>
+    </table>
+
+    <p>My portfolio rebuilt as a React single-page app. It also covers the lecture’s <strong>4-page portfolio challenge</strong> (Home with 3 stats, About,
+      Projects with a tech filter, ProjectDetail with a <code>navigate(-1)</code> Back button, NavLink active styling, <code>useParams</code>, a 404 page,
+      responsive grid).</p>
+
+    <h2>Requirements</h2>
+    <table>
+      <thead><tr><th>Requirement</th><th>How it is done</th></tr></thead>
+      <tbody>
+        <tr><td>React SPA with React Router</td><td class="yes"><code>BrowserRouter</code> + <code>Routes</code> / <code>Route</code>; v7, imported from <code>react-router</code> (same API as v6)</td></tr>
+        <tr><td>Home, About, Projects, Contact with a shared Layout</td><td class="yes"><code>Layout</code> = header + <code>NavLink</code> menu + <code>&lt;Outlet /&gt;</code> + footer</td></tr>
+        <tr><td>NavLink nav</td><td class="yes">The current page gets <code>nav-link active</code>; Projects stays active on detail pages</td></tr>
+        <tr><td>Projects data in a separate <code>data.js</code></td><td class="yes">Profile and 6 projects; no content hardcoded in JSX</td></tr>
+        <tr><td>Detail pages at <code>/projects/:id</code></td><td class="yes"><code>useParams()</code> → <code>{ id: "weather-dashboard" }</code>; unknown ids get a message</td></tr>
+        <tr><td>Contact: React-controlled form, log to the console</td><td class="yes">Name, email, topic, message; validation; <code>console.log</code> on a valid submit</td></tr>
+        <tr><td>404 page</td><td class="yes"><code>&lt;Route path="*"&gt;</code> inside the layout</td></tr>
+        <tr><td>GitHub repo URL + GitHub Pages URL</td><td>The links above</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Routes</h2>
+<pre><code>&lt;Routes&gt;
+  &lt;Route path="/" element={&lt;Layout /&gt;}&gt;
+    &lt;Route index element={&lt;Home /&gt;} /&gt;
+    &lt;Route path="about" element={&lt;About /&gt;} /&gt;
+    &lt;Route path="projects" element={&lt;Projects /&gt;} /&gt;
+    &lt;Route path="projects/:id" element={&lt;ProjectDetail /&gt;} /&gt;
+    &lt;Route path="contact" element={&lt;Contact /&gt;} /&gt;
+    &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+  &lt;/Route&gt;
+&lt;/Routes&gt;</code></pre>
+<pre><code>src/
+  data.js              profile + projects
+  App.jsx              the routes above
+  components/  Layout.jsx  ProjectCard.jsx
+  pages/       Home.jsx  About.jsx  Projects.jsx  ProjectDetail.jsx  Contact.jsx  NotFound.jsx</code></pre>
+    <ul>
+      <li><strong>Filter in the URL:</strong> <code>/projects?tech=React</code> with <code>useSearchParams</code>, so a filtered list can be shared, bookmarked and refreshed.</li>
+      <li><strong>Back:</strong> <code>navigate(-1)</code>; if the detail page was opened directly there is no in-app history, so it goes to <code>/projects</code>.</li>
+      <li><strong>Focus and titles:</strong> after a route change, focus moves to <code>&lt;main&gt;</code>, the page scrolls to the top, and each page sets its tab title.</li>
+      <li><strong>GitHub Pages:</strong> <code>basename="/portfolio-spa"</code>, and the build copies <code>index.html</code> to <code>404.html</code> so deep links load the app.</li>
+    </ul>
+
+    <figure>
+      <img src="captures/spa-home.png" alt="The Home page: WongDengFoong in the header with Home highlighted in the menu, the hero with two buttons, three stat boxes showing 6 projects, 10 technologies used and 4th year of IT Computing, and three Latest work cards" width="1280" height="860" loading="lazy">
+      <figcaption>Home: hero, 3 stats (computed from data.js) and the latest work</figcaption>
+    </figure>
+
+    <figure>
+      <img src="captures/spa-projects.png" alt="The Projects page filtered to React: the React button is pressed and the text reads 4 of 6 projects use React, above four project cards" width="1280" height="860" loading="lazy">
+      <figcaption>Projects: the React filter at /projects?tech=React</figcaption>
+    </figure>
+
+    <figure>
+      <img src="captures/spa-detail.png" alt="The Weather Dashboard detail page: a Back button, the title, technology tags, a description, a What I learned list, Live site and Code on GitHub buttons, and a link to the next project" width="1280" height="860" loading="lazy">
+      <figcaption>ProjectDetail at /projects/weather-dashboard, read with useParams</figcaption>
+    </figure>
+
+    <figure>
+      <img src="captures/spa-404.png" alt="The 404 page inside the normal layout: 404, Page not found, Nothing lives at /portfolio-spa/no/such/page, and a Go to the home page button" width="1280" height="860" loading="lazy">
+      <figcaption>An unknown URL renders the 404 page; the URL stays as typed</figcaption>
+    </figure>
+
+    <figure class="phone">
+      <img src="captures/spa-mobile.png" alt="The Projects page at phone width: the menu wraps under the name, filter buttons wrap over three rows, and the project cards stack in one column" width="390" height="844" loading="lazy">
+      <figcaption>Phone width (390 px)</figcaption>
+    </figure>
+
+    <h2>Commits</h2>
+<pre><code>1af4b90 Write README with live link, page map and GitHub Pages notes
+4703bb2 Style the portfolio with a responsive grid layout
+f981a6d Add project detail pages, the contact form and a 404 page
+73257fb Add Home, About and Projects pages with a URL-based tech filter
+17af54e Add routes, a shared Layout with NavLink navigation and Outlet
+ba346e0 Add profile and project data in data.js
+25ada10 Create Vite + React project with React Router</code></pre>
+
+    <h2>Checks</h2>
+    <p>21 checks against the production build in Chrome. All passed:</p>
+    <table>
+      <thead><tr><th>Step</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Click About, Projects, a project card</td><td class="yes">The right page each time, in the same document (no reload); NavLink highlights the current page</td></tr>
+        <tr><td>Filter by React, then refresh</td><td class="yes">4 of 6 projects; the URL is <code>?tech=React</code> and the filter survives the refresh</td></tr>
+        <tr><td>Open a project, press ← Back</td><td class="yes">Back on the filtered list (<code>navigate(-1)</code>)</td></tr>
+        <tr><td>Open <code>/projects/profile-editor</code> directly, press ← Back</td><td class="yes">Goes to <code>/projects</code></td></tr>
+        <tr><td><code>/projects/does-not-exist</code> and <code>/no/such/page</code></td><td class="yes">“No project called …” and the 404 page</td></tr>
+        <tr><td>Contact: empty submit, then a valid one</td><td class="yes">3 errors with focus on Name; then logged to the console and cleared</td></tr>
+        <tr><td>Phone width, console, <code>oxlint</code></td><td class="yes">No sideways scrolling, no errors, no warnings</td></tr>
+      </tbody>
+    </table>
+    <p class="note">My original <a href="https://wongdf2006.github.io/portfolio/">portfolio</a> stays online and now links to this SPA from its Featured projects.</p>
+  </main>
+</body>
+</html>

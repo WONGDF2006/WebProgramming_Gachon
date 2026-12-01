@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 13_2 · React Router &amp; Navigation</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; color: #e6edf3; background: #0e1116; }
+    a { color: #5eead4; }
+    .skip-link { position: absolute; top: -48px; left: 16px; padding: 10px 16px; font-weight: 700; color: #0e1116; background: #5eead4; border-radius: 0 0 8px 8px; }
+    .skip-link:focus { top: 0; }
+    nav { padding: 14px 16px; border-bottom: 1px solid #2a3340; }
+    main { max-width: 900px; margin: 0 auto; padding: 28px 16px 56px; }
+    main:focus { outline: none; }
+    h1 { margin: 0 0 6px; }
+    .lead { margin: 0 0 24px; color: #a8b3c1; }
+    .homework { margin-bottom: 24px; padding: 18px 20px; border: 1px solid #fbbf24; border-radius: 12px; background: #1c232d; }
+    .homework h2 { margin: 0 0 8px; color: #fbbf24; font-size: 1.1rem; }
+    .homework p { margin: 0 0 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    section.card { padding: 18px 20px; border: 1px solid #2a3340; border-radius: 12px; background: #161b22; }
+    section.card h2 { margin: 0 0 10px; font-size: 1rem; }
+    ol { margin: 0; padding-left: 22px; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav aria-label="Course navigation"><a href="../index.html#week-13">← Course Library</a></nav>
+
+  <main id="main-content" tabindex="-1">
+    <h1>Week 13_2 · React Router &amp; Navigation</h1>
+    <p class="lead">Multi-page apps without page reloads: <code>BrowserRouter</code>, <code>Routes</code> and <code>Route</code>, <code>Link</code> and <code>NavLink</code>, <code>useParams</code>, <code>useNavigate</code>, nested routes with <code>Outlet</code>, search params and protected routes. (Lecture: Week 13 Friday.)</p>
+
+    <section class="homework" aria-labelledby="hw-heading">
+      <h2 id="hw-heading">Homework</h2>
+      <p><a href="homework_portfolio_spa.html">Portfolio SPA: report</a> ·
+        <a href="https://wongdf2006.github.io/portfolio-spa/">live site</a> ·
+        <a href="https://github.com/WONGDF2006/portfolio-spa">GitHub repo</a></p>
+      <p>The same app is my solution to the lecture’s 4-page portfolio challenge.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="ex-heading">
+        <h2 id="ex-heading">Challenge</h2>
+        <ol>
+          <li><a href="homework_portfolio_spa.html">4-page portfolio app</a> (solved by the homework SPA)</li>
+        </ol>
+      </section>
+      <section class="card" aria-labelledby="quiz-heading">
+        <h2 id="quiz-heading">Lecture quiz answers</h2>
+        <ol>
+          <li>Catch-all route: <strong>B</strong>, only when nothing else matches</li>
+          <li>Link vs anchor: <strong>C</strong>, an anchor reloads the page</li>
+          <li>useParams: <strong>D</strong>, <code>{ id: "2" }</code></li>
+          <li>Push vs replace: <strong>A</strong>, Back skips the login page</li>
+          <li>Outlet: <strong>E</strong>, renders the matching child route</li>
+          <li>Search params: <strong>B</strong>, shareable and survives a refresh</li>
+          <li>Guard component: <strong>C</strong>, <code>&lt;Outlet /&gt;</code></li>
+          <li>v5 → v6: <strong>C</strong>, <code>element={&lt;Home /&gt;}</code></li>
+          <li>v7: <strong>C</strong>, same API, import from <code>react-router</code></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
