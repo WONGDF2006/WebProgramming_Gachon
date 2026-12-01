@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge · GitHub User Lookup</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo h3 { margin: 0; }
+      .demo h4 { margin: 14px 0 4px; }
+      .demo fieldset { margin: 0 0 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo input[aria-invalid=true] { border-color: #b91c1c; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .demo .muted { margin: 0 0 6px; color: #475569; }
+      .demo .err { min-height: 1.2em; margin: -6px 0 6px; font-size: .85rem; color: #b91c1c; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .badge { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 8px; font-weight: 700; color: #fff; }
+      .badge.loading { background: #b45309; }
+      .badge.error { background: #b91c1c; }
+      .profile { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 14px; border-radius: 10px; background: #fff; }
+      .profile img { border-radius: 50%; }
+      .profile p { margin: 0 0 6px; }
+      .step-title { margin: 0 0 6px; }
+      .bars { display: flex; gap: 6px; margin-bottom: 12px; }
+      .bar { flex: 1; height: 8px; border-radius: 4px; background: #cbd5e1; }
+      .bar.on { background: #0891b2; }
+      .review { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0 0 12px; }
+      .review dt { font-weight: 600; color: #475569; }
+      .review dd { margin: 0; overflow-wrap: anywhere; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Challenge · GitHub User Lookup</h1>
+    <p>My solution to the lecture challenge: type a GitHub username and the profile appears 500&nbsp;ms after you stop typing (or straight away with <strong>Search</strong>). It shows the avatar, name, bio, followers and public repos, a loading badge, a 404 message, and (bonus) aborts the previous request whenever the username changes. Try <code>muxiddin19</code>.</p>
+    <pre><code>const { useState, useEffect } = React;
+
+function GitHubUserLookup() {
+  const [input, setInput] = useState(&#x27;octocat&#x27;);       // what is typed
+  const [username, setUsername] = useState(&#x27;octocat&#x27;); // what is looked up
+  const [result, setResult] = useState({ for: null, user: null, error: null });
+
+  // Debounce: 500 ms after the last keystroke, look up what was typed.
+  // The cleanup clears the timer, so every new keystroke restarts the wait.
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setUsername(input.trim()), 500);
+    return () =&gt; clearTimeout(id);
+  }, [input]);
+
+  // Fetch whenever username changes; abort the previous request (BONUS)
+  useEffect(() =&gt; {
+    if (!username) return;
+    const controller = new AbortController();
+
+    async function fetchUser() {
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`,
+          { signal: controller.signal });
+        if (res.status === 404) throw new Error(`No GitHub user called &quot;${username}&quot; (404).`);
+        if (res.status === 403) throw new Error(&#x27;GitHub rate limit reached (60 lookups an hour). Try again later.&#x27;);
+        if (!res.ok) throw new Error(`GitHub answered with an error (${res.status}).`);
+        const user = await res.json();
+        setResult({ for: username, user, error: null });
+      } catch (err) {
+        if (err.name === &#x27;AbortError&#x27;) return;   // ignore cancelled requests
+        setResult({ for: username, user: null, error: err.message });
+      }
+    }
+    fetchUser();
+
+    return () =&gt; controller.abort();
+  }, [username]);
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    setUsername(input.trim());   // Search button: no need to wait for the debounce
+  };
+
+  // Derived: if the stored result is for another name, the new one is still loading
+  const loading = username !== &#x27;&#x27; &amp;&amp; result.for !== username;
+  const { user, error } = result.for === username ? result : { user: null, error: null };
+
+  return (
+    &lt;div&gt;
+      &lt;form onSubmit={handleSubmit} style={{ display: &#x27;flex&#x27;, gap: 8, flexWrap: &#x27;wrap&#x27; }}&gt;
+        &lt;label htmlFor=&quot;gh-user&quot; className=&quot;sr-only&quot;&gt;GitHub username&lt;/label&gt;
+        &lt;input id=&quot;gh-user&quot; value={input} onChange={(e) =&gt; setInput(e.target.value)}
+          placeholder=&quot;GitHub username&quot; autoComplete=&quot;off&quot; style={{ margin: 0 }} /&gt;
+        &lt;button type=&quot;submit&quot;&gt;Search&lt;/button&gt;
+      &lt;/form&gt;
+
+      &lt;div aria-live=&quot;polite&quot; style={{ marginTop: 14 }}&gt;
+        {loading &amp;&amp; &lt;p className=&quot;badge loading&quot;&gt;Loading…&lt;/p&gt;}
+        {error &amp;&amp; &lt;p className=&quot;badge error&quot;&gt;{error}&lt;/p&gt;}
+        {user &amp;&amp; (
+          &lt;div className=&quot;profile&quot;&gt;
+            &lt;img src={user.avatar_url} alt=&quot;&quot; width=&quot;88&quot; height=&quot;88&quot; /&gt;
+            &lt;div&gt;
+              &lt;h3&gt;{user.name ?? user.login}&lt;/h3&gt;
+              &lt;p className=&quot;muted&quot;&gt;@{user.login}&lt;/p&gt;
+              &lt;p&gt;{user.bio ?? &#x27;No bio yet.&#x27;}&lt;/p&gt;
+              &lt;p&gt;&lt;strong&gt;{user.followers}&lt;/strong&gt; followers · &lt;strong&gt;{user.public_repos}&lt;/strong&gt; public repos&lt;/p&gt;
+              &lt;a href={user.html_url}&gt;Open on GitHub&lt;/a&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;GitHubUserLookup /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+    </div>
+    <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+function GitHubUserLookup() {
+  const [input, setInput] = useState('octocat');       // what is typed
+  const [username, setUsername] = useState('octocat'); // what is looked up
+  const [result, setResult] = useState({ for: null, user: null, error: null });
+
+  // Debounce: 500 ms after the last keystroke, look up what was typed.
+  // The cleanup clears the timer, so every new keystroke restarts the wait.
+  useEffect(() => {
+    const id = setTimeout(() => setUsername(input.trim()), 500);
+    return () => clearTimeout(id);
+  }, [input]);
+
+  // Fetch whenever username changes; abort the previous request (BONUS)
+  useEffect(() => {
+    if (!username) return;
+    const controller = new AbortController();
+
+    async function fetchUser() {
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`,
+          { signal: controller.signal });
+        if (res.status === 404) throw new Error(`No GitHub user called "${username}" (404).`);
+        if (res.status === 403) throw new Error('GitHub rate limit reached (60 lookups an hour). Try again later.');
+        if (!res.ok) throw new Error(`GitHub answered with an error (${res.status}).`);
+        const user = await res.json();
+        setResult({ for: username, user, error: null });
+      } catch (err) {
+        if (err.name === 'AbortError') return;   // ignore cancelled requests
+        setResult({ for: username, user: null, error: err.message });
+      }
+    }
+    fetchUser();
+
+    return () => controller.abort();
+  }, [username]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setUsername(input.trim());   // Search button: no need to wait for the debounce
+  };
+
+  // Derived: if the stored result is for another name, the new one is still loading
+  const loading = username !== '' && result.for !== username;
+  const { user, error } = result.for === username ? result : { user: null, error: null };
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <label htmlFor="gh-user" className="sr-only">GitHub username</label>
+        <input id="gh-user" value={input} onChange={(e) => setInput(e.target.value)}
+          placeholder="GitHub username" autoComplete="off" style={{ margin: 0 }} />
+        <button type="submit">Search</button>
+      </form>
+
+      <div aria-live="polite" style={{ marginTop: 14 }}>
+        {loading && <p className="badge loading">Loading…</p>}
+        {error && <p className="badge error">{error}</p>}
+        {user && (
+          <div className="profile">
+            <img src={user.avatar_url} alt="" width="88" height="88" />
+            <div>
+              <h3>{user.name ?? user.login}</h3>
+              <p className="muted">@{user.login}</p>
+              <p>{user.bio ?? 'No bio yet.'}</p>
+              <p><strong>{user.followers}</strong> followers · <strong>{user.public_repos}</strong> public repos</p>
+              <a href={user.html_url}>Open on GitHub</a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<GitHubUserLookup />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>Two effects with two jobs: one debounces the input (its cleanup clears the timer), one fetches (its cleanup aborts the request).</li>
+      <li>The async function is defined inside the effect and called; the effect callback itself is not <code>async</code>.</li>
+      <li><code>loading</code> is not stored: the result remembers which username it belongs to, and a mismatch means the new one is still loading.</li>
+      <li>A 404 is not a network error, so <code>res.status</code> is checked before reading the JSON.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

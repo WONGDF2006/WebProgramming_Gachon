@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice · Live Character Count</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo h3 { margin: 0; }
+      .demo h4 { margin: 14px 0 4px; }
+      .demo fieldset { margin: 0 0 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo input[aria-invalid=true] { border-color: #b91c1c; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .demo .muted { margin: 0 0 6px; color: #475569; }
+      .demo .err { min-height: 1.2em; margin: -6px 0 6px; font-size: .85rem; color: #b91c1c; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .badge { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 8px; font-weight: 700; color: #fff; }
+      .badge.loading { background: #b45309; }
+      .badge.error { background: #b91c1c; }
+      .profile { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 14px; border-radius: 10px; background: #fff; }
+      .profile img { border-radius: 50%; }
+      .profile p { margin: 0 0 6px; }
+      .step-title { margin: 0 0 6px; }
+      .bars { display: flex; gap: 6px; margin-bottom: 12px; }
+      .bar { flex: 1; height: 8px; border-radius: 4px; background: #cbd5e1; }
+      .bar.on { background: #0891b2; }
+      .review { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0 0 12px; }
+      .review dt { font-weight: 600; color: #475569; }
+      .review dd { margin: 0; overflow-wrap: anywhere; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Practice · Live Character Count</h1>
+    <p>The practice task from the lecture’s last slide: a live character count on an input. Following “You might not need an effect”, the count itself is <em>derived while rendering</em>; the effect is used only for something outside React, the browser tab title. Type and watch the tab title change.</p>
+    <pre><code>const { useState, useEffect } = React;
+const LIMIT = 140;
+
+function TweetBox() {
+  const [text, setText] = useState(&#x27;&#x27;);
+
+  // The count can be worked out from state, so it is computed while rendering (no effect needed)
+  const count = text.length;
+  const left = LIMIT - count;
+
+  // The browser tab title is OUTSIDE React, so syncing it is a real job for useEffect
+  useEffect(() =&gt; {
+    const original = document.title;
+    document.title = `(${count}/${LIMIT}) Character count`;
+    return () =&gt; { document.title = original; };   // put the old title back on unmount
+  }, [count]);
+
+  return (
+    &lt;div&gt;
+      &lt;label htmlFor=&quot;tweet&quot;&gt;What are you learning?&lt;/label&gt;
+      &lt;textarea id=&quot;tweet&quot; rows={3} cols={40} value={text} onChange={(e) =&gt; setText(e.target.value)}
+        aria-describedby=&quot;tweet-count&quot; style={{ width: &#x27;100%&#x27; }} /&gt;
+      &lt;p id=&quot;tweet-count&quot; style={{ margin: 0, fontWeight: 700, color: left &lt; 0 ? &#x27;#b91c1c&#x27; : left &lt; 20 ? &#x27;#92400e&#x27; : &#x27;#15803d&#x27; }}&gt;
+        {count} / {LIMIT} characters · {left &gt;= 0 ? `${left} left` : `${-left} too many`}
+      &lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;TweetBox /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+    </div>
+    <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+const LIMIT = 140;
+
+function TweetBox() {
+  const [text, setText] = useState('');
+
+  // The count can be worked out from state, so it is computed while rendering (no effect needed)
+  const count = text.length;
+  const left = LIMIT - count;
+
+  // The browser tab title is OUTSIDE React, so syncing it is a real job for useEffect
+  useEffect(() => {
+    const original = document.title;
+    document.title = `(${count}/${LIMIT}) Character count`;
+    return () => { document.title = original; };   // put the old title back on unmount
+  }, [count]);
+
+  return (
+    <div>
+      <label htmlFor="tweet">What are you learning?</label>
+      <textarea id="tweet" rows={3} cols={40} value={text} onChange={(e) => setText(e.target.value)}
+        aria-describedby="tweet-count" style={{ width: '100%' }} />
+      <p id="tweet-count" style={{ margin: 0, fontWeight: 700, color: left < 0 ? '#b91c1c' : left < 20 ? '#92400e' : '#15803d' }}>
+        {count} / {LIMIT} characters · {left >= 0 ? `${left} left` : `${-left} too many`}
+      </p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<TweetBox />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li><code>count</code> can be calculated from <code>text</code>, so it is a plain <code>const</code>, not state and not an effect.</li>
+      <li>Writing <code>document.title</code> touches the world outside React, which is exactly what <code>useEffect</code> is for.</li>
+      <li>The cleanup restores the original title when the component unmounts.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
