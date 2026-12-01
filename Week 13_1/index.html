@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 13_1 · React Forms &amp; Controlled Components</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; color: #e6edf3; background: #0e1116; }
+    a { color: #5eead4; }
+    .skip-link { position: absolute; top: -48px; left: 16px; padding: 10px 16px; font-weight: 700; color: #0e1116; background: #5eead4; border-radius: 0 0 8px 8px; }
+    .skip-link:focus { top: 0; }
+    nav { padding: 14px 16px; border-bottom: 1px solid #2a3340; }
+    main { max-width: 900px; margin: 0 auto; padding: 28px 16px 56px; }
+    main:focus { outline: none; }
+    h1 { margin: 0 0 6px; }
+    .lead { margin: 0 0 24px; color: #a8b3c1; }
+    .homework { margin-bottom: 24px; padding: 18px 20px; border: 1px solid #fbbf24; border-radius: 12px; background: #1c232d; }
+    .homework h2 { margin: 0 0 8px; color: #fbbf24; font-size: 1.1rem; }
+    .homework p { margin: 0 0 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    section.card { padding: 18px 20px; border: 1px solid #2a3340; border-radius: 12px; background: #161b22; }
+    section.card h2 { margin: 0 0 10px; font-size: 1rem; }
+    ol { margin: 0; padding-left: 22px; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav aria-label="Course navigation"><a href="../index.html#week-13">← Course Library</a></nav>
+
+  <main id="main-content" tabindex="-1">
+    <h1>Week 13_1 · React Forms &amp; Controlled Components</h1>
+    <p class="lead">Making forms that React controls: <code>value</code> + <code>onChange</code>, one handler for many fields, <code>e.preventDefault()</code>, validation, <code>useRef</code> for file inputs, and accessible errors. (Lecture: Week 13 Monday.)</p>
+
+    <section class="homework" aria-labelledby="hw-heading">
+      <h2 id="hw-heading">Homework</h2>
+      <p><a href="homework_profile_editor.html">Student Profile Editor: report</a> ·
+        <a href="https://wongdf2006.github.io/profile-editor/">live site</a> ·
+        <a href="https://github.com/WONGDF2006/profile-editor">GitHub repo</a></p>
+      <p>Also on my personal page: a React <a href="https://wongdf2006.github.io/portfolio/#contact">contact form</a> with validation.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="ex-heading">
+        <h2 id="ex-heading">Challenge (live React)</h2>
+        <ol>
+          <li><a href="exercise_01_multi_step_registration.html">Challenge: multi-step registration wizard</a></li>
+        </ol>
+      </section>
+      <section class="card" aria-labelledby="quiz-heading">
+        <h2 id="quiz-heading">Lecture quiz answers</h2>
+        <ol>
+          <li>Controlled input: <strong>C</strong>, <code>value</code> + <code>onChange</code></li>
+          <li>Checkbox state: <strong>E</strong>, <code>checked</code></li>
+          <li>Computed keys: <strong>B</strong>, the value of <code>name</code> is the key</li>
+          <li>No preventDefault: <strong>D</strong>, the page reloads</li>
+          <li>Valid or not: <strong>A</strong>, no keys in the errors object</li>
+          <li>Needs a ref: <strong>C</strong>, the file input</li>
+          <li>Linking errors: <strong>E</strong>, <code>aria-describedby</code></li>
+          <li>Stuck input: <strong>B</strong>, same object reference</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

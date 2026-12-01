@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge · Multi-Step Registration</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo h3 { margin: 0; }
+      .demo h4 { margin: 14px 0 4px; }
+      .demo fieldset { margin: 0 0 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo input[aria-invalid=true] { border-color: #b91c1c; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .demo .muted { margin: 0 0 6px; color: #475569; }
+      .demo .err { min-height: 1.2em; margin: -6px 0 6px; font-size: .85rem; color: #b91c1c; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .badge { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 8px; font-weight: 700; color: #fff; }
+      .badge.loading { background: #b45309; }
+      .badge.error { background: #b91c1c; }
+      .profile { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 14px; border-radius: 10px; background: #fff; }
+      .profile img { border-radius: 50%; }
+      .profile p { margin: 0 0 6px; }
+      .step-title { margin: 0 0 6px; }
+      .bars { display: flex; gap: 6px; margin-bottom: 12px; }
+      .bar { flex: 1; height: 8px; border-radius: 4px; background: #cbd5e1; }
+      .bar.on { background: #0891b2; }
+      .review { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0 0 12px; }
+      .review dt { font-weight: 600; color: #475569; }
+      .review dd { margin: 0; overflow-wrap: anywhere; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Challenge · Multi-Step Registration</h1>
+    <p>My solution to the lecture challenge: a 3-step wizard. <strong>Next</strong> stays disabled until the current step is valid, <strong>Previous</strong> keeps everything already typed (all steps share one <code>form</code> object), step 3 shows a read-only review, and <strong>Submit</strong> calls <code>console.log(fullFormObject)</code>.</p>
+    <pre><code>const { useState } = React;
+const log = document.getElementById(&#x27;log&#x27;);
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const STEPS = [&#x27;Personal info&#x27;, &#x27;Account setup&#x27;, &#x27;Preferences&#x27;];
+
+// One validator per step; each returns an errors object (no keys = the step is valid)
+const validators = [
+  (f) =&gt; ({
+    ...(f.name.trim().length &lt; 2 &amp;&amp; { name: &#x27;Name is required (at least 2 characters).&#x27; }),
+    ...(!EMAIL.test(f.email) &amp;&amp; { email: &#x27;Enter a valid email address.&#x27; }),
+  }),
+  (f) =&gt; ({
+    ...(f.username.length &lt; 3 &amp;&amp; { username: &#x27;Username needs at least 3 characters.&#x27; }),
+    ...(/\s/.test(f.username) &amp;&amp; { username: &#x27;Username cannot contain spaces.&#x27; }),
+    ...(f.password.length &lt; 8 &amp;&amp; { password: &#x27;Password needs at least 8 characters.&#x27; }),
+    ...(f.confirm !== f.password &amp;&amp; { confirm: &#x27;Passwords do not match.&#x27; }),
+  }),
+  () =&gt; ({}),
+];
+
+function Field({ id, label, type = &#x27;text&#x27;, form, errors, touched, onChange, onBlur }) {
+  const show = touched[id] &amp;&amp; errors[id];
+  return (
+    &lt;div&gt;
+      &lt;label htmlFor={id}&gt;{label}&lt;/label&gt;
+      &lt;input id={id} name={id} type={type} value={form[id]} onChange={onChange} onBlur={onBlur}
+        aria-invalid={!!show} aria-describedby={`${id}-err`} /&gt;
+      &lt;p id={`${id}-err`} className=&quot;err&quot;&gt;{show || &#x27;&#x27;}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+function MultiStepRegistration() {
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({
+    name: &#x27;&#x27;, email: &#x27;&#x27;, username: &#x27;&#x27;, password: &#x27;&#x27;, confirm: &#x27;&#x27;, role: &#x27;student&#x27;, newsletter: false,
+  });
+  const [touched, setTouched] = useState({});
+  const [done, setDone] = useState(false);
+
+  const errors = validators[step](form);            // derived on every render
+  const stepValid = Object.keys(errors).length === 0;
+
+  // One handler for every field, including the checkbox
+  const handleChange = (e) =&gt; {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) =&gt; ({ ...prev, [name]: type === &#x27;checkbox&#x27; ? checked : value }));
+    setTouched((prev) =&gt; ({ ...prev, [name]: true }));
+  };
+  const handleBlur = (e) =&gt; setTouched((prev) =&gt; ({ ...prev, [e.target.name]: true }));
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    if (!stepValid) return;
+    if (step &lt; 2) { setStep(step + 1); return; }      // &quot;Next&quot;
+    const { confirm, ...fullFormObject } = form;      // never log the password twice
+    console.log(fullFormObject);
+    log.textContent = JSON.stringify({ ...fullFormObject, password: &#x27;•&#x27;.repeat(form.password.length) });
+    setDone(true);
+  };
+
+  if (done) {
+    return (
+      &lt;div&gt;
+        &lt;p className=&quot;ok&quot;&gt;Registered! Welcome, {form.name}.&lt;/p&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; { setDone(false); setStep(0); }}&gt;Start again&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  const fieldProps = { form, errors, touched, onChange: handleChange, onBlur: handleBlur };
+
+  return (
+    &lt;form onSubmit={handleSubmit} noValidate&gt;
+      &lt;p className=&quot;step-title&quot;&gt;&lt;strong&gt;Step {step + 1} of 3&lt;/strong&gt; · {STEPS[step]}&lt;/p&gt;
+      &lt;div className=&quot;bars&quot; aria-hidden=&quot;true&quot;&gt;
+        {STEPS.map((s, i) =&gt; &lt;span key={s} className={i &lt;= step ? &#x27;bar on&#x27; : &#x27;bar&#x27;} /&gt;)}
+      &lt;/div&gt;
+
+      {step === 0 &amp;&amp; (
+        &lt;&gt;
+          &lt;Field id=&quot;name&quot; label=&quot;Name&quot; {...fieldProps} /&gt;
+          &lt;Field id=&quot;email&quot; label=&quot;Email&quot; type=&quot;email&quot; {...fieldProps} /&gt;
+        &lt;/&gt;
+      )}
+
+      {step === 1 &amp;&amp; (
+        &lt;&gt;
+          &lt;Field id=&quot;username&quot; label=&quot;Username&quot; {...fieldProps} /&gt;
+          &lt;Field id=&quot;password&quot; label=&quot;Password&quot; type=&quot;password&quot; {...fieldProps} /&gt;
+          &lt;Field id=&quot;confirm&quot; label=&quot;Confirm password&quot; type=&quot;password&quot; {...fieldProps} /&gt;
+        &lt;/&gt;
+      )}
+
+      {step === 2 &amp;&amp; (
+        &lt;&gt;
+          &lt;fieldset&gt;
+            &lt;legend&gt;Role&lt;/legend&gt;
+            {[&#x27;student&#x27;, &#x27;ta&#x27;, &#x27;instructor&#x27;].map((r) =&gt; (
+              &lt;label key={r} className=&quot;inline&quot;&gt;
+                &lt;input type=&quot;radio&quot; name=&quot;role&quot; value={r} checked={form.role === r} onChange={handleChange} /&gt;
+                {{ student: &#x27;Student&#x27;, ta: &#x27;TA&#x27;, instructor: &#x27;Instructor&#x27; }[r]}
+              &lt;/label&gt;
+            ))}
+          &lt;/fieldset&gt;
+          &lt;label className=&quot;inline&quot;&gt;
+            &lt;input type=&quot;checkbox&quot; name=&quot;newsletter&quot; checked={form.newsletter} onChange={handleChange} /&gt;
+            Subscribe to the newsletter
+          &lt;/label&gt;
+          &lt;h4&gt;Review&lt;/h4&gt;
+          &lt;dl className=&quot;review&quot;&gt;
+            &lt;dt&gt;Name&lt;/dt&gt;&lt;dd&gt;{form.name}&lt;/dd&gt;
+            &lt;dt&gt;Email&lt;/dt&gt;&lt;dd&gt;{form.email}&lt;/dd&gt;
+            &lt;dt&gt;Username&lt;/dt&gt;&lt;dd&gt;{form.username}&lt;/dd&gt;
+            &lt;dt&gt;Password&lt;/dt&gt;&lt;dd&gt;{&#x27;•&#x27;.repeat(form.password.length)}&lt;/dd&gt;
+            &lt;dt&gt;Role&lt;/dt&gt;&lt;dd&gt;{form.role}&lt;/dd&gt;
+            &lt;dt&gt;Newsletter&lt;/dt&gt;&lt;dd&gt;{form.newsletter ? &#x27;Yes&#x27; : &#x27;No&#x27;}&lt;/dd&gt;
+          &lt;/dl&gt;
+        &lt;/&gt;
+      )}
+
+      &lt;div&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setStep(step - 1)} disabled={step === 0}&gt;Previous&lt;/button&gt;
+        &lt;button type=&quot;submit&quot; disabled={!stepValid}&gt;{step &lt; 2 ? &#x27;Next&#x27; : &#x27;Submit&#x27;}&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;MultiStepRegistration /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+      <p class="demo-label" style="margin-top:12px">Submitted object (what console.log shows; password masked here)</p>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+    <script type="text/babel" data-presets="react">
+const { useState } = React;
+const log = document.getElementById('log');
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const STEPS = ['Personal info', 'Account setup', 'Preferences'];
+
+// One validator per step; each returns an errors object (no keys = the step is valid)
+const validators = [
+  (f) => ({
+    ...(f.name.trim().length < 2 && { name: 'Name is required (at least 2 characters).' }),
+    ...(!EMAIL.test(f.email) && { email: 'Enter a valid email address.' }),
+  }),
+  (f) => ({
+    ...(f.username.length < 3 && { username: 'Username needs at least 3 characters.' }),
+    ...(/\s/.test(f.username) && { username: 'Username cannot contain spaces.' }),
+    ...(f.password.length < 8 && { password: 'Password needs at least 8 characters.' }),
+    ...(f.confirm !== f.password && { confirm: 'Passwords do not match.' }),
+  }),
+  () => ({}),
+];
+
+function Field({ id, label, type = 'text', form, errors, touched, onChange, onBlur }) {
+  const show = touched[id] && errors[id];
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} name={id} type={type} value={form[id]} onChange={onChange} onBlur={onBlur}
+        aria-invalid={!!show} aria-describedby={`${id}-err`} />
+      <p id={`${id}-err`} className="err">{show || ''}</p>
+    </div>
+  );
+}
+
+function MultiStepRegistration() {
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({
+    name: '', email: '', username: '', password: '', confirm: '', role: 'student', newsletter: false,
+  });
+  const [touched, setTouched] = useState({});
+  const [done, setDone] = useState(false);
+
+  const errors = validators[step](form);            // derived on every render
+  const stepValid = Object.keys(errors).length === 0;
+
+  // One handler for every field, including the checkbox
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setTouched((prev) => ({ ...prev, [name]: true }));
+  };
+  const handleBlur = (e) => setTouched((prev) => ({ ...prev, [e.target.name]: true }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!stepValid) return;
+    if (step < 2) { setStep(step + 1); return; }      // "Next"
+    const { confirm, ...fullFormObject } = form;      // never log the password twice
+    console.log(fullFormObject);
+    log.textContent = JSON.stringify({ ...fullFormObject, password: '•'.repeat(form.password.length) });
+    setDone(true);
+  };
+
+  if (done) {
+    return (
+      <div>
+        <p className="ok">Registered! Welcome, {form.name}.</p>
+        <button type="button" onClick={() => { setDone(false); setStep(0); }}>Start again</button>
+      </div>
+    );
+  }
+
+  const fieldProps = { form, errors, touched, onChange: handleChange, onBlur: handleBlur };
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <p className="step-title"><strong>Step {step + 1} of 3</strong> · {STEPS[step]}</p>
+      <div className="bars" aria-hidden="true">
+        {STEPS.map((s, i) => <span key={s} className={i <= step ? 'bar on' : 'bar'} />)}
+      </div>
+
+      {step === 0 && (
+        <>
+          <Field id="name" label="Name" {...fieldProps} />
+          <Field id="email" label="Email" type="email" {...fieldProps} />
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <Field id="username" label="Username" {...fieldProps} />
+          <Field id="password" label="Password" type="password" {...fieldProps} />
+          <Field id="confirm" label="Confirm password" type="password" {...fieldProps} />
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <fieldset>
+            <legend>Role</legend>
+            {['student', 'ta', 'instructor'].map((r) => (
+              <label key={r} className="inline">
+                <input type="radio" name="role" value={r} checked={form.role === r} onChange={handleChange} />
+                {{ student: 'Student', ta: 'TA', instructor: 'Instructor' }[r]}
+              </label>
+            ))}
+          </fieldset>
+          <label className="inline">
+            <input type="checkbox" name="newsletter" checked={form.newsletter} onChange={handleChange} />
+            Subscribe to the newsletter
+          </label>
+          <h4>Review</h4>
+          <dl className="review">
+            <dt>Name</dt><dd>{form.name}</dd>
+            <dt>Email</dt><dd>{form.email}</dd>
+            <dt>Username</dt><dd>{form.username}</dd>
+            <dt>Password</dt><dd>{'•'.repeat(form.password.length)}</dd>
+            <dt>Role</dt><dd>{form.role}</dd>
+            <dt>Newsletter</dt><dd>{form.newsletter ? 'Yes' : 'No'}</dd>
+          </dl>
+        </>
+      )}
+
+      <div>
+        <button type="button" onClick={() => setStep(step - 1)} disabled={step === 0}>Previous</button>
+        <button type="submit" disabled={!stepValid}>{step < 2 ? 'Next' : 'Submit'}</button>
+      </div>
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<MultiStepRegistration />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>One <code>form</code> state for all three steps, so going back loses nothing.</li>
+      <li>Each step has its own validator returning an errors object; <code>Next</code> is <code>disabled</code> while it has keys.</li>
+      <li>Errors only show for fields the user has touched, so an untouched step is not covered in red.</li>
+      <li>The checkbox uses <code>checked</code> and the shared handler reads <code>e.target.checked</code> for it.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

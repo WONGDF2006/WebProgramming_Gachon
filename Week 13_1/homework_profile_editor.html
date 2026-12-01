@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework: Student Profile Editor</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      figure { margin: 14px 0; }
+      figure img { display: block; width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
+      figure.phone img { max-width: 320px; }
+      figcaption { margin-top: 6px; font-size: .85rem; color: #475569; }
+      .links td:first-child { width: 140px; color: #475569; }
+    </style>
+    <h1>Homework · Student Profile Editor</h1>
+    <table class="links">
+      <tbody>
+        <tr><td>GitHub repo</td><td><a href="https://github.com/WONGDF2006/profile-editor">https://github.com/WONGDF2006/profile-editor</a></td></tr>
+        <tr><td>Live site</td><td><a href="https://wongdf2006.github.io/profile-editor/">https://wongdf2006.github.io/profile-editor/</a></td></tr>
+        <tr><td>Student</td><td>WongDengFoong · 202699475</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Requirements</h2>
+    <table>
+      <thead><tr><th>Requirement</th><th>How it is done</th></tr></thead>
+      <tbody>
+        <tr><td>Name</td><td class="yes">Controlled input, at least 2 characters</td></tr>
+        <tr><td>Student ID (10 digits)</td><td class="yes">Controlled input; non-digits are dropped while typing; exactly 10 digits</td></tr>
+        <tr><td>Major (dropdown)</td><td class="yes">Controlled <code>&lt;select&gt;</code> with 7 majors</td></tr>
+        <tr><td>Year (1–4 radio)</td><td class="yes">Four radios using <code>checked</code>, inside a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code></td></tr>
+        <tr><td>Bio under 200 characters + live counter</td><td class="yes">Controlled <code>&lt;textarea&gt;</code>; “94 / 200 characters”, turns red over the limit</td></tr>
+        <tr><td>Photo (file + preview)</td><td class="yes">Uncontrolled file input read with <code>useRef</code>; image only, under 2 MB; round preview</td></tr>
+        <tr><td>All required</td><td class="yes">Every field except the optional skills</td></tr>
+        <tr><td>On submit: Profile Preview card</td><td class="yes">Card with photo, name, ID · year, major, bio, bio count and skills; focus moves to it</td></tr>
+        <tr><td>Stretch: skills as tags (Enter to add, × to remove)</td><td class="yes">Duplicates refused; Enter does not submit the form</td></tr>
+        <tr><td>React element on my personal page</td><td class="yes">A validated contact form (below)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>How it works</h2>
+<pre><code><span class="c">// One handler for every text field, select and radio</span>
+const handleChange = (e) =&gt; {
+  const { name, value } = e.target;
+  setForm((prev) =&gt; ({ ...prev, [name]: value }));
+};
+
+<span class="c">// Errors are derived on every render: an empty object means valid</span>
+const errors = validate(form, photo);
+const showError = (field) =&gt; (touched[field] || attempted) &amp;&amp; errors[field];
+
+<span class="c">// File inputs cannot be controlled: read the file through a ref</span>
+const handlePhotoChange = () =&gt; setPhoto(fileRef.current.files[0] ?? null);
+
+<span class="c">// PhotoThumb: the effect makes an object URL, the cleanup frees it</span>
+useEffect(() =&gt; {
+  const url = URL.createObjectURL(file);
+  imgRef.current.src = url;
+  return () =&gt; URL.revokeObjectURL(url);
+}, [file]);</code></pre>
+    <ul>
+      <li>Errors appear after a field is left (<code>onBlur</code>) or after a submit attempt, not while the user is still typing.</li>
+      <li><code>e.preventDefault()</code> stops the page reload; on errors, focus jumps to the first invalid field.</li>
+      <li>Every input has a <code>&lt;label htmlFor&gt;</code>; errors are linked with <code>aria-describedby</code> and invalid fields get <code>aria-invalid</code>.</li>
+      <li><strong>Reset</strong> clears the state and sets <code>fileRef.current.value = ''</code>, the only way to clear a file input.</li>
+    </ul>
+
+    <figure>
+      <img src="captures/profile-desktop.png" alt="The editor filled in with the slide example Kim Minho, ID 2024123456, Year 3, Computer Engineering, a bio at 94 of 200 characters, a KM avatar and the skills react, forms and css; the Profile Preview card on the right shows the same details" width="1280" height="1143" loading="lazy">
+      <figcaption>A valid submit: the Profile Preview card (sample data from the slide)</figcaption>
+    </figure>
+
+    <figure>
+      <img src="captures/profile-errors.png" alt="The empty form after pressing Save profile: every required field outlined in red with its message, and Please fix the 6 highlighted fields under the buttons" width="1280" height="1132" loading="lazy">
+      <figcaption>An empty submit: six inline errors, focus on Full name</figcaption>
+    </figure>
+
+    <figure class="phone">
+      <img src="captures/profile-mobile-preview.png" alt="The Profile Preview card at phone width with the KM avatar, Kim Minho, ID 2024123456 Year 3, Computer Engineering, the bio and the three skill tags" width="358" height="470" loading="lazy">
+      <figcaption>Phone width: the preview card under the form</figcaption>
+    </figure>
+
+    <h2>Commits</h2>
+<pre><code>b068d1c Write README with live link, field rules and how the form works
+9a96fb1 Style the form and preview card, stacking them on phones
+668bc78 Add skill tags and the Profile Preview card shown on a valid submit
+651103a Add the controlled profile form with one change handler and a ref-based photo input
+48f81e1 Add validation rules that return an errors object
+13df83e Create Vite + React project</code></pre>
+
+    <h2>Checks</h2>
+    <p>20 checks run against the production build in Chrome, typing and clicking like a user. All passed:</p>
+    <table>
+      <thead><tr><th>Step</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Submit the empty form</td><td class="yes">6 field errors + summary, all marked <code>aria-invalid</code>, focus on Full name</td></tr>
+        <tr><td>Type “20-24ab123456x789” as the ID</td><td class="yes">Becomes 2024123456</td></tr>
+        <tr><td>9-digit ID</td><td class="yes">“Student ID must be exactly 10 digits.”</td></tr>
+        <tr><td>205-character bio</td><td class="yes">“205 / 200 characters” in red, and an error</td></tr>
+        <tr><td>Choose a .txt file as the photo</td><td class="yes">“The photo must be an image file”</td></tr>
+        <tr><td>Add react, forms, css, React with Enter; remove css</td><td class="yes">Duplicate refused, form not submitted, × removes</td></tr>
+        <tr><td>Valid submit</td><td class="yes">Preview card with the photo, focus on it, profile in the console</td></tr>
+        <tr><td>Reset</td><td class="yes">Form, file input and preview cleared</td></tr>
+        <tr><td>Phone width (390 px), console, <code>oxlint</code></td><td class="yes">No sideways scrolling, no errors, no warnings</td></tr>
+      </tbody>
+    </table>
+
+    <h2>On my personal page</h2>
+    <p>My <a href="https://wongdf2006.github.io/portfolio/#contact">portfolio</a> now ends with a <strong>Contact</strong> form built with React:
+      controlled inputs, one <code>[name]</code> change handler, an errors object, <code>aria-invalid</code> / <code>aria-describedby</code>, a live
+      message counter, and focus on the first bad field. The page has no backend, so the form says plainly that it does not send email yet and only logs
+      the message in the browser.</p>
+    <figure>
+      <img src="captures/portfolio-contact.png" alt="The Contact section of my portfolio in dark mode: a thank-you note explaining the form is a demo that does not send email, and the Name, Email and Message fields outlined in red with their error messages" width="960" height="829" loading="lazy">
+      <figcaption>Portfolio: the contact form after a second, invalid submit</figcaption>
+    </figure>
+
+  </main>
+</body>
+</html>
