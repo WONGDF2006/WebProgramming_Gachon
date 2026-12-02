@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 06 · Cleanup: AbortController for Fetch</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .log { max-height: 12rem; overflow: auto; }
+      .log div { padding: 1px 0; border-bottom: 1px solid #cbd5e1; }
+      .source { font-size: .85rem; color: #475569; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Demo 06 · Cleanup: AbortController for Fetch</h1>
+    <p>Type a different GitHub username quickly. Each keystroke starts a request, and the cleanup aborts the previous one (watch the Console).</p>
+    <p class="source">From the lecture’s “React Effects: live demos and source code” page (06-AbortFetch.jsx). Uses the real GitHub API, which allows 60 requests an hour without a login; the starting name is <code>octocat</code>.</p>
+    <pre><code>const { useState, useEffect } = React;
+
+function UserCard({ username }) {
+  const [user, setUser]   = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    setError(null);
+
+    async function fetchUser() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/users/${username}`,
+          { signal: controller.signal }   // link to controller
+        );
+        if (!res.ok) throw new Error(&#x27;User not found&#x27;);
+        const data = await res.json();
+        setUser(data);
+      } catch (err) {
+        if (err.name === &#x27;AbortError&#x27;) {            // ignore cancelled requests
+          console.log(&#x27;aborted request for&#x27;, username);
+          return;
+        }
+        setError(err.message);
+      }
+    }
+    fetchUser();
+
+    // Cancel the in-flight request if username changes
+    return () =&gt; controller.abort();
+  }, [username]);
+
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+  return &lt;p&gt;{user ? user.login + &#x27; / &#x27; + user.name : &#x27;Loading...&#x27;}&lt;/p&gt;;
+}
+
+// Demo wrapper: type to change the username
+function Demo() {
+  const [name, setName] = useState(&#x27;octocat&#x27;);
+  return (
+    &lt;div&gt;
+      &lt;label htmlFor=&quot;who&quot;&gt;GitHub username&lt;/label&gt;
+      &lt;input id=&quot;who&quot; value={name} onChange={e =&gt; setName(e.target.value)} /&gt;
+      &lt;UserCard username={name} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;Demo /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+      <p class="demo-label" style="margin-top:12px">Console (what console.log shows)</p>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+    <script>
+      // Copies console.log into the Console box on the page (the real console still gets it too)
+      (function () {
+        var box = document.getElementById('log');
+        var original = console.log.bind(console);
+        console.log = function () {
+          original.apply(null, arguments);
+          var line = document.createElement('div');
+          line.textContent = new Date().toLocaleTimeString('en-GB') + '  ' +
+            Array.prototype.map.call(arguments, function (a) { return typeof a === 'string' ? a : JSON.stringify(a); }).join(' ');
+          box.appendChild(line);
+          box.scrollTop = box.scrollHeight;
+        };
+      })();
+    </script>
+    <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+function UserCard({ username }) {
+  const [user, setUser]   = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(null);
+
+    async function fetchUser() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/users/${username}`,
+          { signal: controller.signal }   // link to controller
+        );
+        if (!res.ok) throw new Error('User not found');
+        const data = await res.json();
+        setUser(data);
+      } catch (err) {
+        if (err.name === 'AbortError') {            // ignore cancelled requests
+          console.log('aborted request for', username);
+          return;
+        }
+        setError(err.message);
+      }
+    }
+    fetchUser();
+
+    // Cancel the in-flight request if username changes
+    return () => controller.abort();
+  }, [username]);
+
+  if (error) return <p>Error: {error}</p>;
+  return <p>{user ? user.login + ' / ' + user.name : 'Loading...'}</p>;
+}
+
+// Demo wrapper: type to change the username
+function Demo() {
+  const [name, setName] = useState('octocat');
+  return (
+    <div>
+      <label htmlFor="who">GitHub username</label>
+      <input id="who" value={name} onChange={e => setName(e.target.value)} />
+      <UserCard username={name} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>Pass <code>{ signal: controller.signal }</code> to <code>fetch</code>.</li>
+      <li>The cleanup <code>controller.abort()</code> runs before the next effect, so only the latest request can finish.</li>
+      <li>An aborted fetch rejects with <code>AbortError</code>, which is ignored on purpose.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>

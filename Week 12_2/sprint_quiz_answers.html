@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprint Quiz Answers · React useEffect</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      figure { margin: 14px 0; }
+      figure img { display: block; width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
+      figure.phone img { max-width: 320px; }
+      figcaption { margin-top: 6px; font-size: .85rem; color: #475569; }
+      .links td:first-child { width: 140px; color: #475569; }
+    </style>
+    <h1>Sprint Quiz · React useEffect (Week 12 Friday)</h1>
+    <p>My answers to the 12-question Sprint Quiz, with the reason for each. I checked every answer against the explanations built into the
+      quiz page and against the lecture: <strong>12 / 12</strong>.</p>
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Answer</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>What is a “side effect” in React?</td><td class="yes">B</td><td><strong>Any operation that reaches outside the pure render function (network, timers, DOM)</strong><br>Rendering must be a pure calculation from props and state; anything that touches the outside world belongs in an effect.</td></tr>
+        <tr><td>2</td><td>What does <code>useEffect(() =&gt; { … }, [])</code> do?</td><td class="yes">B</td><td><strong>Runs the effect once, after the first render only</strong><br>No dependencies means nothing can change to make it run again (like <code>componentDidMount</code>).</td></tr>
+        <tr><td>3</td><td>What does <code>useEffect(() =&gt; { … })</code> with NO dependency array do?</td><td class="yes">C</td><td><strong>Runs after every render</strong><br>Without an array React re-runs it after each render; rarely what you want.</td></tr>
+        <tr><td>4</td><td>What is the purpose of the cleanup function returned from useEffect?</td><td class="yes">B</td><td><strong>To run code before the NEXT effect and when the component unmounts</strong><br>It undoes what the effect set up: clear timers, remove listeners, abort requests.</td></tr>
+        <tr><td>5</td><td>Which of these creates an infinite loop?</td><td class="yes">B</td><td><strong><code>useEffect(() =&gt; { setCount(c =&gt; c + 1); }, [count])</code></strong><br>The effect changes <code>count</code>, and <code>count</code> is its dependency, so it schedules itself again forever.</td></tr>
+        <tr><td>6</td><td>Why can’t you make the useEffect callback itself <code>async</code>?</td><td class="yes">B</td><td><strong>An async function returns a Promise, but useEffect expects either nothing or a cleanup function</strong><br>Define the async function inside the effect and call it.</td></tr>
+        <tr><td>7</td><td>Which useEffect correctly re-fetches data each time <code>userId</code> changes?</td><td class="yes">C</td><td><strong><code>useEffect(() =&gt; { fetch(`/api/user/${userId}`); }, [userId])</code></strong><br>Listing <code>userId</code> makes the effect re-run whenever it changes; <code>[]</code> would fetch only once and no array would fetch after every render.</td></tr>
+        <tr><td>8</td><td>Which code correctly cleans up a <code>setInterval</code>?</td><td class="yes">B</td><td><strong><code>const id = setInterval(fn, 1000); return () =&gt; clearInterval(id);</code></strong><br>Keep the id and return a function that clears it. Returning <code>clearInterval</code> itself would call it with no id.</td></tr>
+        <tr><td>9</td><td>Which class lifecycle method is equivalent to <code>useEffect(() =&gt; fn, [])</code>?</td><td class="yes">C</td><td><strong><code>componentDidMount</code></strong><br>Runs once after the first render; the returned cleanup corresponds to <code>componentWillUnmount</code>.</td></tr>
+        <tr><td>10</td><td>What is the correct pattern for fetching data with error handling inside useEffect?</td><td class="yes">B</td><td><strong>An async <code>load()</code> with <code>try / catch</code> defined inside the effect and called</strong><br>The outer callback stays synchronous; errors are caught and stored in state.</td></tr>
+        <tr><td>11</td><td>What does <code>useEffect(() =&gt; { return () =&gt; { document.title = "WebPro"; }; }, [])</code> do?</td><td class="yes">C</td><td><strong>Resets document title to “WebPro” only when the component unmounts</strong><br>The effect body does nothing on mount; only the cleanup touches the title, and with <code>[]</code> the cleanup runs only on unmount.</td></tr>
+        <tr><td>12</td><td>When does the cleanup function run?</td><td class="yes">C</td><td><strong>Before the next effect runs AND when the component unmounts</strong><br>Old timers or subscriptions are always cleared before new ones start, and once more at the end.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The quiz page itself still has to be submitted by me with my student ID and name, since it records the score for the grade book.</p>
+
+  </main>
+</body>
+</html>
