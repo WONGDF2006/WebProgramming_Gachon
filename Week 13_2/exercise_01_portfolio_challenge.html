@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Challenge · 4-Page Portfolio App</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .demo .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+      .demo .bar code { flex: 1; min-width: 12rem; padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; overflow-wrap: anywhere; }
+      .demo .bar button { margin: 0; }
+      .demo .site { padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+      .demo .navbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+      .demo .navbar a { padding: 4px 12px; border-radius: 999px; font-weight: 600; text-decoration: none; color: #334155; }
+      .demo .navbar a.active { color: #0f766e; background: #ccfbf1; }
+      .demo .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; padding: 0; list-style: none; }
+      .demo .stats li { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo .stats b { display: block; font-size: 1.6rem; color: #0f766e; }
+      .demo .about { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .demo .about img { border-radius: 50%; object-fit: cover; }
+      .demo .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+      .demo .chips li { padding: 2px 10px; border-radius: 999px; background: #e2e8f0; }
+      .demo .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+      .demo .card { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: inherit; }
+      .demo .card:hover { border-color: #0f766e; }
+      .demo button[aria-pressed=true] { color: #fff; background: #0f766e; border-color: #0f766e; }
+      .demo h4 { margin: 12px 0 4px; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .demo footer { margin-top: 10px; color: #475569; }
+      .source { font-size: .85rem; color: #475569; }
+      .answers h3 { margin: 18px 0 6px; font-size: 1rem; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@remix-run/router@1.23.0/dist/router.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-router@6.30.1/dist/umd/react-router.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-router-dom@6.30.1/dist/umd/react-router-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Code Challenge · 4-Page Portfolio App</h1>
+    <p>My solution to the lecture’s code challenge, running on the real React Router v6. Use the menu, open a project and press <strong>← Back</strong>, filter by technology, or press <strong>Try a bad URL</strong> for the 404 page. ◀ ▶ work like the browser buttons.</p>
+    <p class="source">From the lecture’s “React Router: live demos and source code” page (08-PortfolioChallenge.jsx), written with my own portfolio data.</p>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+    </div>
+    <h2>Source</h2>
+    <pre><code>const { useState } = React;
+const { MemoryRouter, Routes, Route, NavLink, Link, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+// data.js
+const profile = {
+  name: &#x27;WongDengFoong&#x27;,
+  bio: &#x27;Fourth-year IT Computing student at Gachon University, working towards becoming a software engineer.&#x27;,
+  education: [&#x27;Gachon University: IT Computing, 4th year&#x27;, &#x27;Web Programming (K0126_002), 2026&#x27;],
+  skills: [&#x27;HTML&#x27;, &#x27;CSS&#x27;, &#x27;JavaScript&#x27;, &#x27;React&#x27;, &#x27;React Router&#x27;, &#x27;Git&#x27;],
+};
+const projects = [
+  { id: &#x27;weather-dashboard&#x27;, title: &#x27;Weather Dashboard&#x27;, tech: &#x27;React&#x27;, desc: &#x27;Current weather from Open-Meteo, fetched in a useEffect that aborts stale requests.&#x27; },
+  { id: &#x27;profile-editor&#x27;, title: &#x27;Student Profile Editor&#x27;, tech: &#x27;React&#x27;, desc: &#x27;A validated form with a live bio counter, photo preview and skill tags.&#x27; },
+  { id: &#x27;shopping-cart&#x27;, title: &#x27;Study Supplies Shop&#x27;, tech: &#x27;React&#x27;, desc: &#x27;A shopping cart with quantity controls and a total derived from state.&#x27; },
+  { id: &#x27;book-search&#x27;, title: &#x27;Book Search App&#x27;, tech: &#x27;JavaScript&#x27;, desc: &#x27;Searches the Open Library API with fetch() and shows loading and error states.&#x27; },
+  { id: &#x27;course-library&#x27;, title: &#x27;Course Library&#x27;, tech: &#x27;HTML&#x27;, desc: &#x27;Every lesson and homework of the course in one accessible static site.&#x27; },
+];
+
+// Layout.jsx: NavBar + Footer shared by every page
+function Layout() {
+  const linkClass = ({ isActive }) =&gt; (isActive ? &#x27;nav-link active&#x27; : &#x27;nav-link&#x27;);
+  return (
+    &lt;div className=&quot;site&quot;&gt;
+      &lt;nav className=&quot;navbar&quot; aria-label=&quot;Portfolio&quot;&gt;
+        &lt;NavLink to=&quot;/&quot; end className={linkClass}&gt;Home&lt;/NavLink&gt;
+        &lt;NavLink to=&quot;/about&quot; className={linkClass}&gt;About&lt;/NavLink&gt;
+        &lt;NavLink to=&quot;/projects&quot; className={linkClass}&gt;Projects&lt;/NavLink&gt;
+      &lt;/nav&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+      &lt;footer&gt;&lt;small&gt;© 2026 {profile.name} · Web Programming K0126_002&lt;/small&gt;&lt;/footer&gt;
+    &lt;/div&gt;
+  );
+}
+
+// /  Home: hero + 3 stat callouts
+function Home() {
+  const technologies = new Set(projects.map(p =&gt; p.tech)).size;   // derived from the data
+  return (
+    &lt;section&gt;
+      &lt;h3&gt;Hi, I&#x27;m {profile.name}&lt;/h3&gt;
+      &lt;p&gt;I build accessible, responsive web apps with React.&lt;/p&gt;
+      &lt;ul className=&quot;stats&quot;&gt;
+        &lt;li&gt;&lt;b&gt;{projects.length}&lt;/b&gt; projects&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;{technologies}&lt;/b&gt; technologies&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;4th&lt;/b&gt; year of IT Computing&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  );
+}
+
+// /about  photo, bio, education, skills
+function About() {
+  return (
+    &lt;section&gt;
+      &lt;h3&gt;About&lt;/h3&gt;
+      &lt;div className=&quot;about&quot;&gt;
+        &lt;img src=&quot;images/profile.webp&quot; alt={`Photo of ${profile.name}`} width=&quot;96&quot; height=&quot;96&quot; /&gt;
+        &lt;p&gt;{profile.bio}&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;h4&gt;Education&lt;/h4&gt;
+      &lt;ul&gt;{profile.education.map(e =&gt; &lt;li key={e}&gt;{e}&lt;/li&gt;)}&lt;/ul&gt;
+      &lt;h4&gt;Skills&lt;/h4&gt;
+      &lt;ul className=&quot;chips&quot;&gt;{profile.skills.map(s =&gt; &lt;li key={s}&gt;{s}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/section&gt;
+  );
+}
+
+// /projects  grid of ProjectCards, filter by tech (useState + .filter)
+function ProjectCard({ project }) {
+  return (
+    &lt;Link to={`/projects/${project.id}`} className=&quot;card&quot;&gt;
+      &lt;b&gt;{project.title}&lt;/b&gt;&lt;br /&gt;&lt;small&gt;{project.tech}&lt;/small&gt;
+    &lt;/Link&gt;
+  );
+}
+
+function Projects() {
+  const [tech, setTech] = useState(&#x27;All&#x27;);
+  const techs = [&#x27;All&#x27;, ...new Set(projects.map(p =&gt; p.tech))];
+  const shown = projects.filter(p =&gt; tech === &#x27;All&#x27; || p.tech === tech);
+  return (
+    &lt;section&gt;
+      &lt;h3&gt;Projects&lt;/h3&gt;
+      &lt;div role=&quot;group&quot; aria-label=&quot;Filter by technology&quot;&gt;
+        {techs.map(t =&gt; (
+          &lt;button key={t} type=&quot;button&quot; aria-pressed={t === tech} onClick={() =&gt; setTech(t)}&gt;{t}&lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div className=&quot;grid&quot;&gt;
+        {shown.map(p =&gt; &lt;ProjectCard key={p.id} project={p} /&gt;)}
+      &lt;/div&gt;
+    &lt;/section&gt;
+  );
+}
+
+// /projects/:id  full info from the data array, useNavigate(-1) Back
+function ProjectDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const project = projects.find(p =&gt; p.id === id);
+  if (!project) return &lt;p&gt;No project called “{id}”. &lt;Link to=&quot;/projects&quot;&gt;All projects&lt;/Link&gt;&lt;/p&gt;;
+  return (
+    &lt;article&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; navigate(-1)}&gt;← Back&lt;/button&gt;
+      &lt;h3&gt;{project.title}&lt;/h3&gt;
+      &lt;p&gt;{project.desc}&lt;/p&gt;
+      &lt;p&gt;Tech: {project.tech}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+
+const NotFound = () =&gt; (
+  &lt;section&gt;&lt;h3&gt;404&lt;/h3&gt;&lt;p&gt;This page does not exist. &lt;Link to=&quot;/&quot;&gt;Go home&lt;/Link&gt;&lt;/p&gt;&lt;/section&gt;
+);
+
+// Demo helper: a fake address bar, since this page cannot change its own URL
+function BrowserBar() {
+  const loc = useLocation();
+  const navigate = useNavigate();
+  return (
+    &lt;div className=&quot;bar&quot;&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; navigate(-1)} aria-label=&quot;Back&quot;&gt;◀&lt;/button&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; navigate(1)} aria-label=&quot;Forward&quot;&gt;▶&lt;/button&gt;
+      &lt;code&gt;https://my-portfolio.dev{loc.pathname}&lt;/code&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; navigate(&#x27;/oops&#x27;)}&gt;Try a bad URL&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+function PortfolioApp() {
+  return (
+    &lt;MemoryRouter&gt;
+      &lt;BrowserBar /&gt;
+      &lt;Routes&gt;
+        &lt;Route path=&quot;/&quot; element={&lt;Layout /&gt;}&gt;
+          &lt;Route index element={&lt;Home /&gt;} /&gt;
+          &lt;Route path=&quot;about&quot; element={&lt;About /&gt;} /&gt;
+          &lt;Route path=&quot;projects&quot; element={&lt;Projects /&gt;} /&gt;
+          &lt;Route path=&quot;projects/:id&quot; element={&lt;ProjectDetail /&gt;} /&gt;
+        &lt;/Route&gt;
+        &lt;Route path=&quot;*&quot; element={&lt;NotFound /&gt;} /&gt;
+      &lt;/Routes&gt;
+    &lt;/MemoryRouter&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;PortfolioApp /&gt;);</code></pre>
+    <script type="text/babel" data-presets="react">
+const { useState } = React;
+const { MemoryRouter, Routes, Route, NavLink, Link, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+// data.js
+const profile = {
+  name: 'WongDengFoong',
+  bio: 'Fourth-year IT Computing student at Gachon University, working towards becoming a software engineer.',
+  education: ['Gachon University: IT Computing, 4th year', 'Web Programming (K0126_002), 2026'],
+  skills: ['HTML', 'CSS', 'JavaScript', 'React', 'React Router', 'Git'],
+};
+const projects = [
+  { id: 'weather-dashboard', title: 'Weather Dashboard', tech: 'React', desc: 'Current weather from Open-Meteo, fetched in a useEffect that aborts stale requests.' },
+  { id: 'profile-editor', title: 'Student Profile Editor', tech: 'React', desc: 'A validated form with a live bio counter, photo preview and skill tags.' },
+  { id: 'shopping-cart', title: 'Study Supplies Shop', tech: 'React', desc: 'A shopping cart with quantity controls and a total derived from state.' },
+  { id: 'book-search', title: 'Book Search App', tech: 'JavaScript', desc: 'Searches the Open Library API with fetch() and shows loading and error states.' },
+  { id: 'course-library', title: 'Course Library', tech: 'HTML', desc: 'Every lesson and homework of the course in one accessible static site.' },
+];
+
+// Layout.jsx: NavBar + Footer shared by every page
+function Layout() {
+  const linkClass = ({ isActive }) => (isActive ? 'nav-link active' : 'nav-link');
+  return (
+    <div className="site">
+      <nav className="navbar" aria-label="Portfolio">
+        <NavLink to="/" end className={linkClass}>Home</NavLink>
+        <NavLink to="/about" className={linkClass}>About</NavLink>
+        <NavLink to="/projects" className={linkClass}>Projects</NavLink>
+      </nav>
+      <main><Outlet /></main>
+      <footer><small>© 2026 {profile.name} · Web Programming K0126_002</small></footer>
+    </div>
+  );
+}
+
+// /  Home: hero + 3 stat callouts
+function Home() {
+  const technologies = new Set(projects.map(p => p.tech)).size;   // derived from the data
+  return (
+    <section>
+      <h3>Hi, I'm {profile.name}</h3>
+      <p>I build accessible, responsive web apps with React.</p>
+      <ul className="stats">
+        <li><b>{projects.length}</b> projects</li>
+        <li><b>{technologies}</b> technologies</li>
+        <li><b>4th</b> year of IT Computing</li>
+      </ul>
+    </section>
+  );
+}
+
+// /about  photo, bio, education, skills
+function About() {
+  return (
+    <section>
+      <h3>About</h3>
+      <div className="about">
+        <img src="images/profile.webp" alt={`Photo of ${profile.name}`} width="96" height="96" />
+        <p>{profile.bio}</p>
+      </div>
+      <h4>Education</h4>
+      <ul>{profile.education.map(e => <li key={e}>{e}</li>)}</ul>
+      <h4>Skills</h4>
+      <ul className="chips">{profile.skills.map(s => <li key={s}>{s}</li>)}</ul>
+    </section>
+  );
+}
+
+// /projects  grid of ProjectCards, filter by tech (useState + .filter)
+function ProjectCard({ project }) {
+  return (
+    <Link to={`/projects/${project.id}`} className="card">
+      <b>{project.title}</b><br /><small>{project.tech}</small>
+    </Link>
+  );
+}
+
+function Projects() {
+  const [tech, setTech] = useState('All');
+  const techs = ['All', ...new Set(projects.map(p => p.tech))];
+  const shown = projects.filter(p => tech === 'All' || p.tech === tech);
+  return (
+    <section>
+      <h3>Projects</h3>
+      <div role="group" aria-label="Filter by technology">
+        {techs.map(t => (
+          <button key={t} type="button" aria-pressed={t === tech} onClick={() => setTech(t)}>{t}</button>
+        ))}
+      </div>
+      <div className="grid">
+        {shown.map(p => <ProjectCard key={p.id} project={p} />)}
+      </div>
+    </section>
+  );
+}
+
+// /projects/:id  full info from the data array, useNavigate(-1) Back
+function ProjectDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const project = projects.find(p => p.id === id);
+  if (!project) return <p>No project called “{id}”. <Link to="/projects">All projects</Link></p>;
+  return (
+    <article>
+      <button type="button" onClick={() => navigate(-1)}>← Back</button>
+      <h3>{project.title}</h3>
+      <p>{project.desc}</p>
+      <p>Tech: {project.tech}</p>
+    </article>
+  );
+}
+
+const NotFound = () => (
+  <section><h3>404</h3><p>This page does not exist. <Link to="/">Go home</Link></p></section>
+);
+
+// Demo helper: a fake address bar, since this page cannot change its own URL
+function BrowserBar() {
+  const loc = useLocation();
+  const navigate = useNavigate();
+  return (
+    <div className="bar">
+      <button type="button" onClick={() => navigate(-1)} aria-label="Back">◀</button>
+      <button type="button" onClick={() => navigate(1)} aria-label="Forward">▶</button>
+      <code>https://my-portfolio.dev{loc.pathname}</code>
+      <button type="button" onClick={() => navigate('/oops')}>Try a bad URL</button>
+    </div>
+  );
+}
+
+function PortfolioApp() {
+  return (
+    <MemoryRouter>
+      <BrowserBar />
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<ProjectDetail />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<PortfolioApp />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li><strong>Layout</strong> holds the NavBar and footer; every page renders in its <code>&lt;Outlet /&gt;</code>.</li>
+      <li><strong>NavLink</strong> gets the <code>active</code> class on the current page (<code>end</code> on Home so it isn’t active everywhere).</li>
+      <li><strong>Home</strong>: 3 stats; project count and technologies are computed from the data, not typed in.</li>
+      <li><strong>Projects</strong>: <code>useState</code> + <code>.filter</code> by technology, cards in a responsive CSS grid.</li>
+      <li><strong>ProjectDetail</strong>: <code>useParams()</code> reads <code>:id</code>; <code>useNavigate()(-1)</code> is the Back button.</li>
+      <li><strong>404</strong>: <code>&lt;Route path="*"&gt;</code> renders only when nothing else matches.</li>
+      <li>The page uses <code>MemoryRouter</code> with a fake address bar because a demo inside a page can’t change the real URL. My full version with <code>BrowserRouter</code> is the <a href="homework_portfolio_spa.html">homework Portfolio SPA</a>.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>

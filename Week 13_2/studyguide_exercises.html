@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide · Practice Exercises 1–4</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .demo .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+      .demo .bar code { flex: 1; min-width: 12rem; padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; overflow-wrap: anywhere; }
+      .demo .bar button { margin: 0; }
+      .demo .site { padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+      .demo .navbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+      .demo .navbar a { padding: 4px 12px; border-radius: 999px; font-weight: 600; text-decoration: none; color: #334155; }
+      .demo .navbar a.active { color: #0f766e; background: #ccfbf1; }
+      .demo .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; padding: 0; list-style: none; }
+      .demo .stats li { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo .stats b { display: block; font-size: 1.6rem; color: #0f766e; }
+      .demo .about { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .demo .about img { border-radius: 50%; object-fit: cover; }
+      .demo .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+      .demo .chips li { padding: 2px 10px; border-radius: 999px; background: #e2e8f0; }
+      .demo .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+      .demo .card { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: inherit; }
+      .demo .card:hover { border-color: #0f766e; }
+      .demo button[aria-pressed=true] { color: #fff; background: #0f766e; border-color: #0f766e; }
+      .demo h4 { margin: 12px 0 4px; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .demo footer { margin-top: 10px; color: #475569; }
+      .source { font-size: .85rem; color: #475569; }
+      .answers h3 { margin: 18px 0 6px; font-size: 1rem; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@remix-run/router@1.23.0/dist/router.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-router@6.30.1/dist/umd/react-router.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-router-dom@6.30.1/dist/umd/react-router-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Study Guide · Practice Exercises 1–4</h1>
+    <p>My answers to the four practice exercises from the Week 13 Friday Study Guide, with one live demo (real React Router v6) that shows all four.</p>
+    <p class="source">From the Week 13 Friday Study Guide, Practice Exercises.</p>
+    <section class="answers" aria-labelledby="answers-heading">
+      <h2 id="answers-heading">Answers</h2>
+      <h3>Exercise 1 · What does <code>&lt;Link to="/profile"&gt;</code> do differently from <code>&lt;a href="/profile"&gt;</code>?</h3>
+      <p><code>&lt;Link&gt;</code> stops the browser’s normal navigation and lets React Router change the URL with the History API, then renders only
+        the matching route. No request goes to the server and React state is kept. A plain <code>&lt;a href&gt;</code> makes the browser load the
+        whole page again from the server, so the app restarts and all state is lost. In the demo below, the layout’s counter keeps its value
+        while you click between pages.</p>
+      <h3>Exercise 2 · Read both parameters of <code>/products/:productId/reviews/:reviewId</code></h3>
+<pre><code>function ReviewDetail() {
+  const { productId, reviewId } = useParams();
+  // /products/42/reviews/7 → productId = "42", reviewId = "7" (strings)
+  return &lt;h2&gt;Review {reviewId} for Product {productId}&lt;/h2&gt;;
+}</code></pre>
+      <p>Both values are strings; use <code>Number(productId)</code> when a number is needed. Click <strong>Review</strong> in the demo.</p>
+      <h3>Exercise 3 · Redirect to <code>/success</code> so Back doesn’t return to the form</h3>
+<pre><code>const navigate = useNavigate();
+// after a successful submit:
+navigate('/success', { replace: true });</code></pre>
+      <p><code>replace: true</code> swaps the form’s history entry for <code>/success</code> instead of adding a new one, so Back skips the form.
+        In the demo: Home → Form → Send, then ◀ lands on Home.</p>
+      <h3>Exercise 4 · What is <code>&lt;Outlet /&gt;</code> for, and where does it go?</h3>
+      <p>It is a placeholder inside a parent (layout) route’s component that marks where the matched child route’s element is rendered. It goes
+        in the layout, for example between the navbar and the footer. The layout stays on screen and only the Outlet’s content changes.
+        In the demo, the menu and counter are the layout; the part under them is the Outlet.</p>
+    </section>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+    </div>
+    <h2>Source</h2>
+    <pre><code>const { useState } = React;
+const { MemoryRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+// Exercise 1: Link keeps React state; this counter survives every &lt;Link&gt; click
+function Counter() {
+  const [n, setN] = useState(0);
+  return &lt;p&gt;Counter in the layout: {n} &lt;button type=&quot;button&quot; onClick={() =&gt; setN(c =&gt; c + 1)}&gt;+1&lt;/button&gt;&lt;/p&gt;;
+}
+
+// Exercise 4: the layout with an &lt;Outlet /&gt; where the child route renders
+function Layout() {
+  return (
+    &lt;div className=&quot;site&quot;&gt;
+      &lt;nav className=&quot;navbar&quot;&gt;
+        &lt;NavLink to=&quot;/&quot; end&gt;Home&lt;/NavLink&gt;
+        &lt;NavLink to=&quot;/products/42/reviews/7&quot;&gt;Review&lt;/NavLink&gt;
+        &lt;NavLink to=&quot;/contact&quot;&gt;Form&lt;/NavLink&gt;
+      &lt;/nav&gt;
+      &lt;Counter /&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+    &lt;/div&gt;
+  );
+}
+
+// Exercise 2: two URL parameters in one route
+function ReviewDetail() {
+  const { productId, reviewId } = useParams();
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;Review {reviewId} for Product {productId}&lt;/h3&gt;
+      &lt;p&gt;useParams() → {JSON.stringify({ productId, reviewId })} (strings)&lt;/p&gt;
+      &lt;Link to=&quot;/products/9/reviews/3&quot;&gt;Another review&lt;/Link&gt;
+    &lt;/div&gt;
+  );
+}
+
+// Exercise 3: after a successful submit, replace the form in history
+function ContactForm() {
+  const navigate = useNavigate();
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    navigate(&#x27;/success&#x27;, { replace: true });
+  };
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;label htmlFor=&quot;msg&quot;&gt;Message&lt;/label&gt;
+      &lt;input id=&quot;msg&quot; defaultValue=&quot;Hello!&quot; /&gt;
+      &lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+const Success = () =&gt; &lt;p className=&quot;ok&quot;&gt;Sent! Now press ◀: you skip the form and land on the page before it.&lt;/p&gt;;
+const Home = () =&gt; &lt;p&gt;Home. Click Review or Form above.&lt;/p&gt;;
+
+function BrowserBar() {
+  const loc = useLocation();
+  const navigate = useNavigate();
+  return (
+    &lt;div className=&quot;bar&quot;&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; navigate(-1)} aria-label=&quot;Back&quot;&gt;◀&lt;/button&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; navigate(1)} aria-label=&quot;Forward&quot;&gt;▶&lt;/button&gt;
+      &lt;code&gt;https://my-app.dev{loc.pathname}&lt;/code&gt;
+    &lt;/div&gt;
+  );
+}
+
+function Demo() {
+  return (
+    &lt;MemoryRouter&gt;
+      &lt;BrowserBar /&gt;
+      &lt;Routes&gt;
+        &lt;Route path=&quot;/&quot; element={&lt;Layout /&gt;}&gt;
+          &lt;Route index element={&lt;Home /&gt;} /&gt;
+          &lt;Route path=&quot;products/:productId/reviews/:reviewId&quot; element={&lt;ReviewDetail /&gt;} /&gt;
+          &lt;Route path=&quot;contact&quot; element={&lt;ContactForm /&gt;} /&gt;
+          &lt;Route path=&quot;success&quot; element={&lt;Success /&gt;} /&gt;
+        &lt;/Route&gt;
+      &lt;/Routes&gt;
+    &lt;/MemoryRouter&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;Demo /&gt;);</code></pre>
+    <script type="text/babel" data-presets="react">
+const { useState } = React;
+const { MemoryRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+// Exercise 1: Link keeps React state; this counter survives every <Link> click
+function Counter() {
+  const [n, setN] = useState(0);
+  return <p>Counter in the layout: {n} <button type="button" onClick={() => setN(c => c + 1)}>+1</button></p>;
+}
+
+// Exercise 4: the layout with an <Outlet /> where the child route renders
+function Layout() {
+  return (
+    <div className="site">
+      <nav className="navbar">
+        <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/products/42/reviews/7">Review</NavLink>
+        <NavLink to="/contact">Form</NavLink>
+      </nav>
+      <Counter />
+      <main><Outlet /></main>
+    </div>
+  );
+}
+
+// Exercise 2: two URL parameters in one route
+function ReviewDetail() {
+  const { productId, reviewId } = useParams();
+  return (
+    <div>
+      <h3>Review {reviewId} for Product {productId}</h3>
+      <p>useParams() → {JSON.stringify({ productId, reviewId })} (strings)</p>
+      <Link to="/products/9/reviews/3">Another review</Link>
+    </div>
+  );
+}
+
+// Exercise 3: after a successful submit, replace the form in history
+function ContactForm() {
+  const navigate = useNavigate();
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    navigate('/success', { replace: true });
+  };
+  return (
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="msg">Message</label>
+      <input id="msg" defaultValue="Hello!" />
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+
+const Success = () => <p className="ok">Sent! Now press ◀: you skip the form and land on the page before it.</p>;
+const Home = () => <p>Home. Click Review or Form above.</p>;
+
+function BrowserBar() {
+  const loc = useLocation();
+  const navigate = useNavigate();
+  return (
+    <div className="bar">
+      <button type="button" onClick={() => navigate(-1)} aria-label="Back">◀</button>
+      <button type="button" onClick={() => navigate(1)} aria-label="Forward">▶</button>
+      <code>https://my-app.dev{loc.pathname}</code>
+    </div>
+  );
+}
+
+function Demo() {
+  return (
+    <MemoryRouter>
+      <BrowserBar />
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="products/:productId/reviews/:reviewId" element={<ReviewDetail />} />
+          <Route path="contact" element={<ContactForm />} />
+          <Route path="success" element={<Success />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>Exercise 1: the counter in the layout keeps its value across <code>&lt;Link&gt;</code> clicks, because the page never reloads.</li>
+      <li>Exercise 2: one route, two <code>:params</code>, one <code>useParams()</code> call.</li>
+      <li>Exercise 3: <code>navigate('/success', { replace: true })</code>; check it with ◀.</li>
+      <li>Exercise 4: <code>Layout</code> renders <code>&lt;Outlet /&gt;</code> under the menu.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>
