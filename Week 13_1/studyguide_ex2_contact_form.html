@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 2 · Contact Form with Validation</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo fieldset { margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo legend { font-weight: 600; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo input[aria-invalid=true], .demo textarea[aria-invalid=true] { border-color: #b91c1c; }
+      .demo textarea { max-width: 100%; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .demo .err { min-height: 1.2em; margin: -6px 0 6px; font-size: .85rem; color: #b91c1c; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .demo .muted { margin: 4px 0 0; font-size: .85rem; color: #475569; }
+      .log { max-height: 10rem; overflow: auto; }
+      .source { font-size: .85rem; color: #475569; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Study Guide Exercise 2 · Contact Form with Validation</h1>
+    <p><strong>Task:</strong> Name, Email and Message; validate all three on submit, show errors next to each field, then show “Thank you” and reset the form.</p>
+    <p class="source">From the Week 13 Monday Study Guide, Practice Exercises (Exercise 2).</p>
+    <pre><code>const { useState } = React;
+
+const EMPTY = { name: &#x27;&#x27;, email: &#x27;&#x27;, message: &#x27;&#x27; };
+const LABELS = { name: &#x27;Name&#x27;, email: &#x27;Email&#x27;, message: &#x27;Message&#x27; };
+
+function ContactForm() {
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [sentBy, setSentBy] = useState(&#x27;&#x27;);
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm(p =&gt; ({ ...p, [name]: value }));
+    setErrors(p =&gt; ({ ...p, [name]: &#x27;&#x27; }));   // clear this field&#x27;s error as the user types
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const errs = {};
+    if (!form.name.trim())    errs.name    = &#x27;Name is required&#x27;;
+    if (!form.email.trim())   errs.email   = &#x27;Email is required&#x27;;
+    else if (!/\S+@\S+\.\S+/.test(form.email)) errs.email = &#x27;Enter a valid email address&#x27;;
+    if (!form.message.trim()) errs.message = &#x27;Message is required&#x27;;
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    console.log(&#x27;Contact form:&#x27;, form);
+    setSentBy(form.name.trim());
+    setForm(EMPTY);                           // reset the form after a successful submit
+  }
+
+  if (sentBy) {
+    return (
+      &lt;div&gt;
+        &lt;p className=&quot;ok&quot;&gt;Thank you, {sentBy}! We&#x27;ll be in touch.&lt;/p&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setSentBy(&#x27;&#x27;)}&gt;Send another message&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit} noValidate&gt;
+      {[&#x27;name&#x27;, &#x27;email&#x27;, &#x27;message&#x27;].map(field =&gt; (
+        &lt;div key={field}&gt;
+          &lt;label htmlFor={field}&gt;{LABELS[field]}&lt;/label&gt;
+          {field === &#x27;message&#x27;
+            ? &lt;textarea id={field} name={field} value={form[field]} onChange={handleChange} rows={4} cols={40}
+                aria-invalid={!!errors[field]} aria-describedby={`${field}-err`} /&gt;
+            : &lt;input id={field} name={field} value={form[field]} onChange={handleChange}
+                type={field === &#x27;email&#x27; ? &#x27;email&#x27; : &#x27;text&#x27;}
+                aria-invalid={!!errors[field]} aria-describedby={`${field}-err`} /&gt;
+          }
+          &lt;p id={`${field}-err`} className=&quot;err&quot;&gt;{errors[field]}&lt;/p&gt;
+        &lt;/div&gt;
+      ))}
+      &lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;ContactForm /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+      <p class="demo-label" style="margin-top:12px">Console (what console.log shows)</p>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+    <script>
+      // Copies console.log into the Console box on the page (the real console still gets it too)
+      (function () {
+        var box = document.getElementById('log');
+        var original = console.log.bind(console);
+        console.log = function () {
+          original.apply(null, arguments);
+          var line = document.createElement('div');
+          line.textContent = Array.prototype.map.call(arguments, function (a) { return typeof a === 'string' ? a : JSON.stringify(a); }).join(' ');
+          box.appendChild(line);
+        };
+      })();
+    </script>
+    <script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const EMPTY = { name: '', email: '', message: '' };
+const LABELS = { name: 'Name', email: 'Email', message: 'Message' };
+
+function ContactForm() {
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [sentBy, setSentBy] = useState('');
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm(p => ({ ...p, [name]: value }));
+    setErrors(p => ({ ...p, [name]: '' }));   // clear this field's error as the user types
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const errs = {};
+    if (!form.name.trim())    errs.name    = 'Name is required';
+    if (!form.email.trim())   errs.email   = 'Email is required';
+    else if (!/\S+@\S+\.\S+/.test(form.email)) errs.email = 'Enter a valid email address';
+    if (!form.message.trim()) errs.message = 'Message is required';
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    console.log('Contact form:', form);
+    setSentBy(form.name.trim());
+    setForm(EMPTY);                           // reset the form after a successful submit
+  }
+
+  if (sentBy) {
+    return (
+      <div>
+        <p className="ok">Thank you, {sentBy}! We'll be in touch.</p>
+        <button type="button" onClick={() => setSentBy('')}>Send another message</button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      {['name', 'email', 'message'].map(field => (
+        <div key={field}>
+          <label htmlFor={field}>{LABELS[field]}</label>
+          {field === 'message'
+            ? <textarea id={field} name={field} value={form[field]} onChange={handleChange} rows={4} cols={40}
+                aria-invalid={!!errors[field]} aria-describedby={`${field}-err`} />
+            : <input id={field} name={field} value={form[field]} onChange={handleChange}
+                type={field === 'email' ? 'email' : 'text'}
+                aria-invalid={!!errors[field]} aria-describedby={`${field}-err`} />
+          }
+          <p id={`${field}-err`} className="err">{errors[field]}</p>
+        </div>
+      ))}
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<ContactForm />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>One <code>handleChange</code> with <code>[name]: value</code> for all three fields.</li>
+      <li>Errors are an object keyed by field name; a field’s error clears as soon as the user types in it.</li>
+      <li>I added an email-format check, labels, <code>aria-invalid</code> and <code>aria-describedby</code> to the study guide’s solution.</li>
+      <li>After a valid submit the form state is reset to empty and a thank-you message is shown.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>

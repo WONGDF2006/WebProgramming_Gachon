@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Challenge · Course Feedback Form</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo fieldset { margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo legend { font-weight: 600; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo input[aria-invalid=true], .demo textarea[aria-invalid=true] { border-color: #b91c1c; }
+      .demo textarea { max-width: 100%; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .demo .err { min-height: 1.2em; margin: -6px 0 6px; font-size: .85rem; color: #b91c1c; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .demo .muted { margin: 4px 0 0; font-size: .85rem; color: #475569; }
+      .log { max-height: 10rem; overflow: auto; }
+      .source { font-size: .85rem; color: #475569; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Practice Challenge · Course Feedback Form</h1>
+    <p>My solution to the Practice Challenge on page 13 of the VideoLecture: name, 8-digit student ID, a star rating, topic checkboxes, comments with a live 300-character count, a thank-you message with the student’s name, and (bonus) a submit button that stays disabled while any required field is empty.</p>
+    <p class="source">From the Week 13 Monday VideoLecture, page 13 (Practice Challenge).</p>
+    <pre><code>const { useState } = React;
+
+const TOPICS = [&#x27;HTML&#x27;, &#x27;CSS&#x27;, &#x27;JavaScript&#x27;, &#x27;Git&#x27;, &#x27;React&#x27;];
+const MAX_COMMENT = 300;
+const EMPTY = { name: &#x27;&#x27;, studentId: &#x27;&#x27;, rating: &#x27;&#x27;, topics: [], comments: &#x27;&#x27; };
+
+// Returns an errors object: no keys = valid
+function validate(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = &#x27;Student name is required.&#x27;;
+  if (!/^\d{8}$/.test(form.studentId)) errors.studentId = &#x27;Student ID must be exactly 8 digits.&#x27;;
+  if (!form.rating) errors.rating = &#x27;Choose a rating.&#x27;;
+  if (form.comments.length &gt; MAX_COMMENT) errors.comments = `Comments must be ${MAX_COMMENT} characters or fewer.`;
+  return errors;
+}
+
+function CourseFeedbackForm() {
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [thanked, setThanked] = useState(&#x27;&#x27;);
+
+  // One handler for text, number, radio and textarea fields
+  const handleChange = (e) =&gt; {
+    const { name, value } = e.target;
+    setForm(prev =&gt; ({ ...prev, [name]: value }));
+    setErrors(prev =&gt; ({ ...prev, [name]: &#x27;&#x27; }));
+  };
+
+  // Checkboxes: add or remove the topic in the array
+  const toggleTopic = (topic, checked) =&gt;
+    setForm(prev =&gt; ({
+      ...prev,
+      topics: checked ? [...prev.topics, topic] : prev.topics.filter(t =&gt; t !== topic),
+    }));
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    const errs = validate(form);
+    if (Object.keys(errs).length &gt; 0) { setErrors(errs); return; }
+    console.log(&#x27;Feedback:&#x27;, form);
+    setThanked(form.name.trim());
+    setForm(EMPTY);
+  };
+
+  // Bonus: disabled while any REQUIRED field is still empty
+  const requiredEmpty = !form.name.trim() || !form.studentId || !form.rating;
+
+  if (thanked) {
+    return (
+      &lt;div&gt;
+        &lt;p className=&quot;ok&quot;&gt;Thank you, {thanked}! Your feedback was received.&lt;/p&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setThanked(&#x27;&#x27;)}&gt;Give more feedback&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit} noValidate&gt;
+      &lt;label htmlFor=&quot;name&quot;&gt;Student name *&lt;/label&gt;
+      &lt;input id=&quot;name&quot; name=&quot;name&quot; value={form.name} onChange={handleChange}
+        aria-required=&quot;true&quot; aria-invalid={!!errors.name} aria-describedby=&quot;name-err&quot; /&gt;
+      &lt;p id=&quot;name-err&quot; className=&quot;err&quot;&gt;{errors.name}&lt;/p&gt;
+
+      &lt;label htmlFor=&quot;studentId&quot;&gt;Student ID (8 digits) *&lt;/label&gt;
+      &lt;input id=&quot;studentId&quot; name=&quot;studentId&quot; type=&quot;number&quot; inputMode=&quot;numeric&quot; value={form.studentId} onChange={handleChange}
+        aria-required=&quot;true&quot; aria-invalid={!!errors.studentId} aria-describedby=&quot;studentId-err&quot; /&gt;
+      &lt;p id=&quot;studentId-err&quot; className=&quot;err&quot;&gt;{errors.studentId}&lt;/p&gt;
+
+      &lt;fieldset aria-describedby=&quot;rating-err&quot;&gt;
+        &lt;legend&gt;Rating *&lt;/legend&gt;
+        {[5, 4, 3, 2, 1].map(n =&gt; (
+          &lt;label key={n} className=&quot;inline&quot;&gt;
+            &lt;input type=&quot;radio&quot; name=&quot;rating&quot; value={String(n)} checked={form.rating === String(n)} onChange={handleChange} /&gt;
+            &lt;span aria-hidden=&quot;true&quot;&gt;{&#x27;⭐&#x27;.repeat(n)}&lt;/span&gt;
+            &lt;span className=&quot;sr-only&quot;&gt;{n} stars&lt;/span&gt;
+          &lt;/label&gt;
+        ))}
+        &lt;p id=&quot;rating-err&quot; className=&quot;err&quot;&gt;{errors.rating}&lt;/p&gt;
+      &lt;/fieldset&gt;
+
+      &lt;fieldset&gt;
+        &lt;legend&gt;Topics covered well (optional)&lt;/legend&gt;
+        {TOPICS.map(topic =&gt; (
+          &lt;label key={topic} className=&quot;inline&quot;&gt;
+            &lt;input type=&quot;checkbox&quot; checked={form.topics.includes(topic)}
+              onChange={e =&gt; toggleTopic(topic, e.target.checked)} /&gt;
+            {topic}
+          &lt;/label&gt;
+        ))}
+      &lt;/fieldset&gt;
+
+      &lt;label htmlFor=&quot;comments&quot;&gt;Comments&lt;/label&gt;
+      &lt;textarea id=&quot;comments&quot; name=&quot;comments&quot; rows={4} cols={40} value={form.comments} onChange={handleChange}
+        aria-invalid={!!errors.comments} aria-describedby=&quot;comments-count comments-err&quot; /&gt;
+      &lt;p id=&quot;comments-count&quot; style={{ margin: 0, fontSize: 13, color: form.comments.length &gt; MAX_COMMENT ? &#x27;#b91c1c&#x27; : &#x27;#475569&#x27; }}&gt;
+        {form.comments.length} / {MAX_COMMENT} characters
+      &lt;/p&gt;
+      &lt;p id=&quot;comments-err&quot; className=&quot;err&quot;&gt;{errors.comments}&lt;/p&gt;
+
+      &lt;button type=&quot;submit&quot; disabled={requiredEmpty}&gt;Submit feedback&lt;/button&gt;
+      {requiredEmpty &amp;&amp; &lt;p className=&quot;muted&quot;&gt;Fill in name, student ID and rating to submit.&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;CourseFeedbackForm /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+      <p class="demo-label" style="margin-top:12px">Console (what console.log shows)</p>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+    <script>
+      // Copies console.log into the Console box on the page (the real console still gets it too)
+      (function () {
+        var box = document.getElementById('log');
+        var original = console.log.bind(console);
+        console.log = function () {
+          original.apply(null, arguments);
+          var line = document.createElement('div');
+          line.textContent = Array.prototype.map.call(arguments, function (a) { return typeof a === 'string' ? a : JSON.stringify(a); }).join(' ');
+          box.appendChild(line);
+        };
+      })();
+    </script>
+    <script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const TOPICS = ['HTML', 'CSS', 'JavaScript', 'Git', 'React'];
+const MAX_COMMENT = 300;
+const EMPTY = { name: '', studentId: '', rating: '', topics: [], comments: '' };
+
+// Returns an errors object: no keys = valid
+function validate(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Student name is required.';
+  if (!/^\d{8}$/.test(form.studentId)) errors.studentId = 'Student ID must be exactly 8 digits.';
+  if (!form.rating) errors.rating = 'Choose a rating.';
+  if (form.comments.length > MAX_COMMENT) errors.comments = `Comments must be ${MAX_COMMENT} characters or fewer.`;
+  return errors;
+}
+
+function CourseFeedbackForm() {
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [thanked, setThanked] = useState('');
+
+  // One handler for text, number, radio and textarea fields
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+    setErrors(prev => ({ ...prev, [name]: '' }));
+  };
+
+  // Checkboxes: add or remove the topic in the array
+  const toggleTopic = (topic, checked) =>
+    setForm(prev => ({
+      ...prev,
+      topics: checked ? [...prev.topics, topic] : prev.topics.filter(t => t !== topic),
+    }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const errs = validate(form);
+    if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+    console.log('Feedback:', form);
+    setThanked(form.name.trim());
+    setForm(EMPTY);
+  };
+
+  // Bonus: disabled while any REQUIRED field is still empty
+  const requiredEmpty = !form.name.trim() || !form.studentId || !form.rating;
+
+  if (thanked) {
+    return (
+      <div>
+        <p className="ok">Thank you, {thanked}! Your feedback was received.</p>
+        <button type="button" onClick={() => setThanked('')}>Give more feedback</button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <label htmlFor="name">Student name *</label>
+      <input id="name" name="name" value={form.name} onChange={handleChange}
+        aria-required="true" aria-invalid={!!errors.name} aria-describedby="name-err" />
+      <p id="name-err" className="err">{errors.name}</p>
+
+      <label htmlFor="studentId">Student ID (8 digits) *</label>
+      <input id="studentId" name="studentId" type="number" inputMode="numeric" value={form.studentId} onChange={handleChange}
+        aria-required="true" aria-invalid={!!errors.studentId} aria-describedby="studentId-err" />
+      <p id="studentId-err" className="err">{errors.studentId}</p>
+
+      <fieldset aria-describedby="rating-err">
+        <legend>Rating *</legend>
+        {[5, 4, 3, 2, 1].map(n => (
+          <label key={n} className="inline">
+            <input type="radio" name="rating" value={String(n)} checked={form.rating === String(n)} onChange={handleChange} />
+            <span aria-hidden="true">{'⭐'.repeat(n)}</span>
+            <span className="sr-only">{n} stars</span>
+          </label>
+        ))}
+        <p id="rating-err" className="err">{errors.rating}</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Topics covered well (optional)</legend>
+        {TOPICS.map(topic => (
+          <label key={topic} className="inline">
+            <input type="checkbox" checked={form.topics.includes(topic)}
+              onChange={e => toggleTopic(topic, e.target.checked)} />
+            {topic}
+          </label>
+        ))}
+      </fieldset>
+
+      <label htmlFor="comments">Comments</label>
+      <textarea id="comments" name="comments" rows={4} cols={40} value={form.comments} onChange={handleChange}
+        aria-invalid={!!errors.comments} aria-describedby="comments-count comments-err" />
+      <p id="comments-count" style={{ margin: 0, fontSize: 13, color: form.comments.length > MAX_COMMENT ? '#b91c1c' : '#475569' }}>
+        {form.comments.length} / {MAX_COMMENT} characters
+      </p>
+      <p id="comments-err" className="err">{errors.comments}</p>
+
+      <button type="submit" disabled={requiredEmpty}>Submit feedback</button>
+      {requiredEmpty && <p className="muted">Fill in name, student ID and rating to submit.</p>}
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<CourseFeedbackForm />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>One <code>form</code> object holds every field; text, number, radio and textarea share one <code>[name]</code> handler.</li>
+      <li>The topic checkboxes keep an array, updated with spread / <code>filter</code>.</li>
+      <li>The Student ID uses <code>type="number"</code> as asked; validation checks the string is exactly 8 digits (<code>/^\d{8}$/</code>).</li>
+      <li>Bonus: <code>disabled={requiredEmpty}</code> is derived from state, so the button enables itself as soon as name, ID and rating are filled.</li>
+      <li>Each star rating has hidden text (“5 stars”) so screen readers don’t read out five emoji.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>

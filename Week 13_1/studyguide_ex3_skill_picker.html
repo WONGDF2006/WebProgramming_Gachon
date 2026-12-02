@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 3 · Skills Checklist with Counter</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    nav { max-width: 760px; margin: 0 auto 18px; font-size: .9rem; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    h2 { margin: 28px 0 8px; font-size: 1.1rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; }
+    pre .c { color: #a5b4c8; font-style: italic; }   /* comment */
+    pre .p { color: #a5b4c8; }                       /* prompt */
+    pre .k { color: #fde047; }                       /* command */
+    pre .o { color: #86efac; }                       /* output */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { margin: 0; font-size: .9rem; color: #475569; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; background: #eff6ff; }
+    .warn { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+    .yes { color: #15803d; font-weight: 700; }
+    .no { color: #b91c1c; font-weight: 700; }
+    ol.steps li, ul li { margin-bottom: 6px; }
+    .key { margin-top: 24px; padding: 14px 18px; border-radius: 10px; background: #f1f5f9; }
+    .key h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Week navigation"><a href="index.html">← Week overview</a></nav>
+  <main>
+
+    <style>
+      .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+      .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+      .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+      .demo input, .demo textarea { padding: 8px 10px; margin: 4px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+      .demo label { display: block; font-weight: 600; }
+      .demo .done { text-decoration: line-through; color: #475569; }
+      .log { min-height: 1.6em; padding: 6px 10px; border-radius: 6px; font: .85rem ui-monospace, monospace; background: #e2e8f0; }
+    </style>
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .demo fieldset { margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      .demo legend { font-weight: 600; }
+      .demo label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: 500; }
+      .demo label.inline input { margin: 0; }
+      .demo input[aria-invalid=true], .demo textarea[aria-invalid=true] { border-color: #b91c1c; }
+      .demo textarea { max-width: 100%; }
+      .demo button:disabled { opacity: .5; cursor: not-allowed; }
+      .demo .err { min-height: 1.2em; margin: -6px 0 6px; font-size: .85rem; color: #b91c1c; }
+      .demo .ok { font-weight: 700; color: #15803d; }
+      .demo .muted { margin: 4px 0 0; font-size: .85rem; color: #475569; }
+      .log { max-height: 10rem; overflow: auto; }
+      .source { font-size: .85rem; color: #475569; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+    <h1>Study Guide Exercise 3 · Skills Checklist with Counter</h1>
+    <p><strong>Task:</strong> six skills as checkboxes, a live count of the selected ones, and a warning when more than 3 are selected.</p>
+    <p class="source">From the Week 13 Monday Study Guide, Practice Exercises (Exercise 3).</p>
+    <pre><code>const { useState } = React;
+
+const SKILLS = [&#x27;HTML&#x27;, &#x27;CSS&#x27;, &#x27;JavaScript&#x27;, &#x27;React&#x27;, &#x27;Node.js&#x27;, &#x27;Python&#x27;];
+
+function SkillPicker() {
+  const [selected, setSelected] = useState([]);
+
+  function toggle(skill, checked) {
+    setSelected(prev =&gt; checked ? [...prev, skill] : prev.filter(s =&gt; s !== skill));
+  }
+
+  return (
+    &lt;fieldset&gt;
+      &lt;legend&gt;Pick your top skills&lt;/legend&gt;
+      &lt;p aria-live=&quot;polite&quot; style={{ margin: &#x27;0 0 6px&#x27;, fontWeight: 700 }}&gt;Selected: {selected.length} / 3&lt;/p&gt;
+      {selected.length &gt; 3 &amp;&amp; &lt;p role=&quot;alert&quot; style={{ color: &#x27;#b91c1c&#x27;, margin: &#x27;0 0 6px&#x27; }}&gt;Please select at most 3 skills.&lt;/p&gt;}
+      {SKILLS.map(skill =&gt; (
+        &lt;label key={skill} className=&quot;inline&quot;&gt;
+          &lt;input
+            type=&quot;checkbox&quot;
+            checked={selected.includes(skill)}
+            onChange={e =&gt; toggle(skill, e.target.checked)}
+          /&gt;
+          {skill}
+        &lt;/label&gt;
+      ))}
+    &lt;/fieldset&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;SkillPicker /&gt;);</code></pre>
+    <div class="demo" aria-label="Live result">
+      <p class="demo-label">Live result</p>
+      <div id="root"></div>
+    </div>
+    <script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const SKILLS = ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js', 'Python'];
+
+function SkillPicker() {
+  const [selected, setSelected] = useState([]);
+
+  function toggle(skill, checked) {
+    setSelected(prev => checked ? [...prev, skill] : prev.filter(s => s !== skill));
+  }
+
+  return (
+    <fieldset>
+      <legend>Pick your top skills</legend>
+      <p aria-live="polite" style={{ margin: '0 0 6px', fontWeight: 700 }}>Selected: {selected.length} / 3</p>
+      {selected.length > 3 && <p role="alert" style={{ color: '#b91c1c', margin: '0 0 6px' }}>Please select at most 3 skills.</p>}
+      {SKILLS.map(skill => (
+        <label key={skill} className="inline">
+          <input
+            type="checkbox"
+            checked={selected.includes(skill)}
+            onChange={e => toggle(skill, e.target.checked)}
+          />
+          {skill}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<SkillPicker />);
+    </script>
+    <section class="key" aria-labelledby="key-heading">
+      <h2 id="key-heading">Key points</h2>
+      <ul>
+      <li>The selected skills are an array in state; <code>checked={selected.includes(skill)}</code> keeps each box in sync.</li>
+      <li>Checking adds with spread, unchecking removes with <code>filter</code>: no mutation.</li>
+      <li>The counter and the warning are derived from <code>selected.length</code>.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>
