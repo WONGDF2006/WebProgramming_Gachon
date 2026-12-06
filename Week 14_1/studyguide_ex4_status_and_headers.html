@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 4 · Checking status and content-type</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+    .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+    .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+    .source { font-size: .85rem; color: #475569; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Study Guide Exercise 4 · Checking status and content-type</h1>
+  <p class="source">From the Week 14 Monday Study Guide, Practice Exercises (Exercise 4).</p>
+  <p><strong>Question:</strong> Your fetch succeeds (HTTP 200) but the data looks wrong. How would you check the status code and content-type programmatically?</p>
+  <h2>Answer</h2>
+<pre><code>const res = await fetch(&#x27;/api/data&#x27;);
+console.log(res.status);                        // 200, 404, 500 ...
+console.log(res.headers.get(&#x27;content-type&#x27;));   // &quot;application/json; charset=utf-8&quot;
+if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
+const data = await res.json();</code></pre>
+  <p><code>res.ok</code> is <code>true</code> for 200 to 299. If the content-type is <code>text/html</code> instead of JSON, you probably hit the wrong URL (an error page or the app's own index.html), and <code>res.json()</code> would throw.</p>
+  <div class="demo"><p class="demo-label">Live result</p><div id="root"></div></div>
+  <script type="text/babel" data-presets="react">
+function Demo() {
+  const [out, setOut] = React.useState('Press a button.');
+  const check = async (url) => {
+    try {
+      const res = await fetch(url);
+      setOut('status: ' + res.status + '\nok: ' + res.ok + '\ncontent-type: ' + res.headers.get('content-type'));
+    } catch (e) { setOut('Network error: ' + e.message); }
+  };
+  return (<div>
+    <button onClick={() => check('https://jsonplaceholder.typicode.com/posts/1')}>200 JSON</button>
+    <button onClick={() => check('https://jsonplaceholder.typicode.com/posts/9999')}>404</button>
+    <pre><code>{out}</code></pre>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+
+</main>
+</body>
+</html>

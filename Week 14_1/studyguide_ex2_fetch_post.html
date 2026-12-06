@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 2 · Fetch Post #1</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+    .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+    .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+    .source { font-size: .85rem; color: #475569; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Study Guide Exercise 2 · Fetch Post #1</h1>
+  <p class="source">From the Week 14 Monday Study Guide, Practice Exercises (Exercise 2).</p>
+  <p><strong>Question:</strong> Write a component that fetches post #1 from JSONPlaceholder on mount and shows the title or an error message.</p>
+  <h2>Answer</h2>
+  <p>Three states (loading, error, data), a <code>res.ok</code> check, and an <code>AbortController</code> for cleanup:</p>
+  <pre><code>const { useState, useEffect } = React;
+
+function PostDetail() {
+  const [post, setPost]       = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const res = await fetch(&#x27;https://jsonplaceholder.typicode.com/posts/1&#x27;,
+                                { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setPost(await res.json());
+        setLoading(false);
+      } catch (e) {
+        if (e.name !== &#x27;AbortError&#x27;) { setError(e.message); setLoading(false); }
+      }
+    }
+    load();
+    return () =&gt; controller.abort();
+  }, []);
+
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (error)   return &lt;p&gt;Error: {error}&lt;/p&gt;;
+  return &lt;h2&gt;{post.title}&lt;/h2&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(&#x27;root&#x27;)).render(&lt;PostDetail /&gt;);</code></pre>
+  <div class="demo"><p class="demo-label">Live result</p><div id="root"></div></div>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+function PostDetail() {
+  const [post, setPost]       = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const res = await fetch('https://jsonplaceholder.typicode.com/posts/1',
+                                { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setPost(await res.json());
+        setLoading(false);
+      } catch (e) {
+        if (e.name !== 'AbortError') { setError(e.message); setLoading(false); }
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (error)   return <p>Error: {error}</p>;
+  return <h2>{post.title}</h2>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<PostDetail />);
+  </script>
+
+</main>
+</body>
+</html>

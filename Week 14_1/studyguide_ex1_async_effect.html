@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 1 · Why useEffect can't be async</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .demo { margin: 14px 0; padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+    .demo-label { margin: 0 0 10px; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+    .demo button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+    .source { font-size: .85rem; color: #475569; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Study Guide Exercise 1 · Why useEffect can't be async</h1>
+  <p class="source">From the Week 14 Monday Study Guide, Practice Exercises (Exercise 1).</p>
+  <p><strong>Question:</strong> Why can&#x27;t you mark the useEffect callback itself as async?</p>
+  <h2>Answer</h2>
+  <p>An <code>async</code> function always returns a Promise. React expects the effect callback to return either nothing or a <strong>cleanup function</strong>. A Promise is neither, so React ignores it and your cleanup never runs. That can cause leaks, stale requests and "state update on unmounted component" problems.</p>
+  <p><strong>Fix:</strong> declare an inner async function and call it immediately.</p>
+<pre><code>// WRONG
+useEffect(async () =&gt; {
+  const res = await fetch(url);   // effect returns a Promise
+}, []);
+
+// RIGHT
+useEffect(() =&gt; {
+  const controller = new AbortController();
+  async function load() {
+    const res = await fetch(url, { signal: controller.signal });
+    setData(await res.json());
+  }
+  load();
+  return () =&gt; controller.abort();   // cleanup is a real function
+}, []);</code></pre>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Challenge · GitHub Repository Explorer</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    input, select, button { padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+    input { flex: 1; min-width: 180px; }
+    button { font-weight: 600; background: #1d4ed8; color: #fff; border-color: #1d4ed8; cursor: pointer; }
+    .spinner { width: 28px; height: 28px; margin: 24px auto; border: 4px solid #cbd5e1; border-top-color: #1d4ed8; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error { padding: 12px 16px; border-left: 4px solid #b91c1c; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .card { display: block; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: inherit; text-decoration: none; }
+    .card:hover, .card:focus-visible { border-color: #1d4ed8; box-shadow: 0 2px 8px rgba(29,78,216,.2); }
+    .card h2 { margin: 0 0 4px; font-size: 1.05rem; word-break: break-word; }
+    .card p { margin: 0 0 8px; font-size: .9rem; color: #475569; }
+    .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; color: #475569; }
+    .badge { padding: 0 8px; border-radius: 6px; background: #dbeafe; color: #1e3a8a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>GitHub Repository Explorer</h1>
+    <div id="root"></div>
+  </main>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function RepoCard({ repo }) {
+      // 6. clicking a card opens the repo on GitHub (html_url)
+      return (
+        <a className="card" href={repo.html_url} target="_blank" rel="noopener noreferrer">
+          <h2>{repo.name}</h2>
+          <p>{repo.description || 'No description'}</p>
+          <div className="meta">
+            <span>⭐ {repo.stargazers_count}</span>
+            {repo.language && <span className="badge">{repo.language}</span>}
+            <span>Updated {new Date(repo.updated_at).toLocaleDateString()}</span>
+          </div>
+        </a>
+      );
+    }
+
+    function App() {
+      const [input, setInput] = useState('');          // 1. text input
+      const [username, setUsername] = useState('');    // submitted name
+      const [repos, setRepos] = useState([]);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState(null);
+      const [language, setLanguage] = useState('All'); // bonus filter
+
+      useEffect(() => {
+        if (!username) return;
+        const controller = new AbortController();
+        setLoading(true);
+        setError(null);
+        setLanguage('All');
+
+        // 2. fetch the 10 most recently updated repos
+        fetch(`https://api.github.com/users/${username}/repos?per_page=10&sort=updated`,
+              { signal: controller.signal })
+          .then(res => {
+            // 5. invalid usernames return 404
+            if (res.status === 404) throw new Error(`User "${username}" was not found.`);
+            if (!res.ok) throw new Error(`Request failed (${res.status}).`);
+            return res.json();
+          })
+          .then(data => { setRepos(data); setLoading(false); })
+          .catch(err => {
+            if (err.name === 'AbortError') return;
+            setRepos([]);
+            setError(err.message);
+            setLoading(false);
+          });
+
+        return () => controller.abort();
+      }, [username]);
+
+      const handleSubmit = e => {
+        e.preventDefault();
+        setUsername(input.trim());
+      };
+
+      const languages = ['All', ...new Set(repos.map(r => r.language).filter(Boolean))];
+      const shown = repos.filter(r => language === 'All' || r.language === language);
+
+      return (
+        <>
+          <form onSubmit={handleSubmit}>
+            <input value={input} onChange={e => setInput(e.target.value)}
+                   placeholder="GitHub username, e.g. octocat" aria-label="GitHub username" />
+            <button type="submit">Search</button>
+            {repos.length > 0 && (
+              <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Filter by language">
+                {languages.map(l => <option key={l}>{l}</option>)}
+              </select>
+            )}
+          </form>
+
+          {loading && <div className="spinner" role="status" aria-label="Loading" />}  {/* 3. spinner */}
+          {error && <p className="error">{error}</p>}
+          {!loading && !error && username && repos.length === 0 && <p>This user has no public repositories.</p>}
+          <div className="grid">
+            {shown.map(r => <RepoCard key={r.id} repo={r} />)}  {/* 4. repo cards */}
+          </div>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
