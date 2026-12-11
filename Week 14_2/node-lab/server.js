@@ -10,7 +10,10 @@ const DATA_FILE = path.join(__dirname, 'data.json');
 
 // Send a response. Status and headers are set ONCE, here.
 function send(res, status, body, type = 'text/plain') {
-  res.writeHead(status, { 'Content-Type': type });
+  res.writeHead(status, {
+    'Content-Type': type,
+    'Access-Control-Allow-Origin': '*',   // lets the GitHub Pages site call this server
+  });
   res.end(body);
 }
 

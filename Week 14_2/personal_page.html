@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Page · Node.js Elements</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 4px; }
+    h2 { margin: 28px 0 8px; font-size: 1.15rem; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; white-space: pre-wrap; }
+    pre code { padding: 0; background: none; color: inherit; }
+    .panel { padding: 18px; border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+    .panel label { font-weight: 600; margin-right: 12px; }
+    input[type=text] { width: 100%; padding: 8px 10px; margin: 6px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font: 1rem system-ui, sans-serif; }
+    button { padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #94a3b8; border-radius: 8px; font: 600 .9rem system-ui, sans-serif; background: #fff; cursor: pointer; }
+    .status { display: inline-block; padding: 0 8px; border-radius: 6px; font-weight: 700; }
+    .ok { background: #dcfce7; color: #166534; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid #b45309; border-radius: 0 8px 8px 0; background: #fffbeb; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">&larr; Week 14_2 overview</a></p>
+  <h1>WONGDF2006</h1>
+  <p>Web Programming student at Gachon University. This page adds Node.js elements to my personal page.</p>
+
+  <h2>My Node.js server</h2>
+  <p>I built an HTTP server with Node's built-in <code>http</code> module (<a href="node-lab/server.js">server.js</a>). It reads its port from <code>.env</code> with dotenv and serves three routes, plus a JSON file read with <code>fs</code>. Try it below.</p>
+
+  <div class="note">GitHub Pages cannot run Node.js. By default the panel runs the <strong>same route logic inside your browser</strong> (simulated). To hit the real server, deploy <code>node-lab</code> (see its README) or run <code>npm start</code> locally and enter its URL.</div>
+
+  <div class="panel">
+    <label><input type="radio" name="mode" value="sim" checked> Simulated (in the browser)</label>
+    <label><input type="radio" name="mode" value="real"> Real server</label>
+    <input type="text" id="base" value="http://localhost:3000" aria-label="Real server base URL" disabled>
+    <div>
+      <button data-path="/">GET /</button>
+      <button data-path="/time">GET /time</button>
+      <button data-path="/data">GET /data</button>
+      <button data-path="/nope">GET /nope</button>
+    </div>
+    <p>Response: <span id="status" class="status">—</span></p>
+    <pre><code id="out">Press a button.</code></pre>
+  </div>
+
+  <h2>Run it yourself</h2>
+<pre><code>cd "Week 14_2/node-lab"
+npm install
+copy .env.example .env     # Mac/Linux: cp
+npm start                  # http://localhost:3000</code></pre>
+</main>
+
+<script>
+  // Same routes as node-lab/server.js, answered locally.
+  const DATA = {
+    course: "Web Programming K0126_002",
+    week: 14,
+    topics: ["Node.js", "modules", "event loop", "fs", "http", "npm"]
+  };
+  function simulate(path) {
+    if (path === '/') return { status: 200, body: 'Welcome' };
+    if (path === '/time') return { status: 200, body: JSON.stringify({ time: new Date().toISOString() }, null, 2) };
+    if (path === '/data') return { status: 200, body: JSON.stringify(DATA, null, 2) };
+    return { status: 404, body: 'Not Found' };
+  }
+
+  const baseInput = document.getElementById('base');
+  const statusEl = document.getElementById('status');
+  const outEl = document.getElementById('out');
+  const mode = () => document.querySelector('input[name=mode]:checked').value;
+
+  document.querySelectorAll('input[name=mode]').forEach(r =>
+    r.addEventListener('change', () => { baseInput.disabled = mode() !== 'real'; }));
+
+  function show(status, body) {
+    statusEl.textContent = status;
+    statusEl.className = 'status ' + (status === 200 ? 'ok' : 'bad');
+    outEl.textContent = body;
+  }
+
+  document.querySelectorAll('button[data-path]').forEach(btn =>
+    btn.addEventListener('click', async () => {
+      const path = btn.dataset.path;
+      if (mode() === 'sim') {
+        const r = simulate(path);
+        show(r.status, r.body);
+        return;
+      }
+      try {
+        const res = await fetch(baseInput.value.replace(/\/$/, '') + path);
+        show(res.status, await res.text());
+      } catch (err) {
+        show('error', 'Could not reach the server: ' + err.message +
+          '\n(Is it running? A page served over https can only call an https server.)');
+      }
+    }));
+</script>
+</body>
+</html>

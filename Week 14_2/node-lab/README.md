@@ -16,3 +16,10 @@ npm start              # node server.js
 
 `npm run dev` restarts the server on every save (`node --watch`).
 `node list_files.js` prints the name and size of each file in the folder (study guide exercise 3).
+
+## Making it public (GitHub Pages cannot run Node)
+
+GitHub Pages only serves static files. To run this server online, deploy the `node-lab` folder to a Node host, e.g. Render (free web service):
+1. Push the repo, create a **Web Service** on render.com, set *Root Directory* to `Week 14_2/node-lab`.
+2. Build command `npm install`, start command `npm start`. Render sets `PORT` itself.
+3. Paste the resulting `https://....onrender.com` URL into the Node.js panel on `Week 14_2/personal_page.html`.
