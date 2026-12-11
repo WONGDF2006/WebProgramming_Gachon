@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 1 · readFileSync vs readFile</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .source { font-size: .85rem; color: #475569; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">&larr; Week 14_2 overview</a></p>
+  <h1>Study Guide Exercise 1 · readFileSync vs readFile</h1>
+  <p class="source">From the Week 14 Friday Study Guide, Practice Exercises (Exercise 1).</p>
+  <p><strong>Question:</strong> What is the main difference between <code>readFileSync</code> and <code>readFile</code>?</p>
+  <h2>Answer</h2>
+  <p><strong><code>readFileSync</code></strong> is synchronous. It blocks the Node.js process until the whole file is read, and all other code waits.</p>
+  <p><strong><code>readFile</code></strong> (or <code>fs/promises</code> <code>readFile</code> with <code>await</code>) is asynchronous. It starts the read, returns control to the event loop at once, and Node can handle other requests while the OS reads the file. Use the async versions in servers.</p>
+<pre><code>const fs = require(&#x27;fs&#x27;);
+
+// BLOCKING: nothing else can run until the file is read
+const data = fs.readFileSync(&#x27;data.txt&#x27;, &#x27;utf8&#x27;);
+console.log(data);
+console.log(&#x27;runs AFTER the file is read&#x27;);
+
+// NON-BLOCKING: callback runs later
+fs.readFile(&#x27;data.txt&#x27;, &#x27;utf8&#x27;, (err, data) =&gt; {
+  if (err) throw err;
+  console.log(data);
+});
+console.log(&#x27;runs BEFORE the file is read&#x27;);</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Guide Exercise 3 · List files and sizes</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .source { font-size: .85rem; color: #475569; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">&larr; Week 14_2 overview</a></p>
+  <h1>Study Guide Exercise 3 · List files and sizes</h1>
+  <p class="source">From the Week 14 Friday Study Guide, Practice Exercises (Exercise 3).</p>
+  <p><strong>Question:</strong> Write a Node.js script that reads all files in the current directory and prints their names and sizes.</p>
+  <h2>Answer</h2>
+  <p>Save as <code>list_files.js</code> (also in <code>node-lab/list_files.js</code>) and run <code>node list_files.js</code>. <code>readdir</code> lists the names, <code>stat</code> gives the size, and <code>isFile()</code> skips folders.</p>
+<pre><code>// Study guide exercise 3: print the name and size of every file in the current folder
+const fs = require(&#x27;fs/promises&#x27;);
+const path = require(&#x27;path&#x27;);
+
+async function listFiles() {
+  const files = await fs.readdir(&#x27;.&#x27;);
+  for (const file of files) {
+    const stat = await fs.stat(path.join(&#x27;.&#x27;, file));
+    if (stat.isFile()) {
+      console.log(`${file}: ${stat.size} bytes`);
+    }
+  }
+}
+
+listFiles().catch(err =&gt; {
+  console.error(&#x27;Failed:&#x27;, err.message);
+  process.exit(1);
+});
+</code></pre>
+  <p>Example output:</p>
+<pre><code>$ node list_files.js
+data.json: 118 bytes
+list_files.js: 421 bytes
+package.json: 303 bytes
+server.js: 1394 bytes</code></pre>
+</main>
+</body>
+</html>

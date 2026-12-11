@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab · Build a Simple Node.js Server</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 30px 16px 56px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1e293b; background: #fff; }
+    main { max-width: 760px; margin: 0 auto; }
+    a { color: #1d4ed8; }
+    h1 { margin: 0 0 8px; }
+    code { padding: 1px 5px; border-radius: 4px; font-size: .9em; background: #f1f5f9; }
+    pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; font-size: .82rem; line-height: 1.6; color: #e2e8f0; background: #1e293b; }
+    pre code { padding: 0; background: none; color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .source { font-size: .85rem; color: #475569; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">&larr; Week 14_2 overview</a></p>
+  <h1>Lab · Build a Simple Node.js Server</h1>
+  <p class="source">From the Week 14 Friday slides, page 45.</p>
+  <p>The lab from slide 45. The runnable project is in <a href="node-lab/">node-lab/</a>. Node.js is needed to run it (<code>node --version</code>).</p>
+  <h2>Steps</h2>
+<pre><code>mkdir node-lab &amp;&amp; cd node-lab
+npm init -y
+npm install dotenv
+cp .env.example .env      # Windows: copy .env.example .env
+npm start</code></pre>
+  <h2>Routes</h2>
+  <table>
+    <tr><th>Request</th><th>Response</th></tr>
+    <tr><td><code>GET /</code></td><td>200 <code>Welcome</code></td></tr>
+    <tr><td><code>GET /time</code></td><td>200 <code>{ "time": "2026-..." }</code></td></tr>
+    <tr><td><code>GET /data</code> (bonus)</td><td>200 the contents of <code>data.json</code>, read with <code>fs</code></td></tr>
+    <tr><td>anything else</td><td>404 <code>Not Found</code></td></tr>
+  </table>
+  <h2>server.js</h2>
+<pre><code>// Node.js lab: a simple HTTP server (no Express)
+require(&#x27;dotenv&#x27;).config();            // load .env FIRST, before reading process.env
+
+const http = require(&#x27;http&#x27;);
+const path = require(&#x27;path&#x27;);
+const { promises: fsp } = require(&#x27;fs&#x27;);
+
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, &#x27;data.json&#x27;);
+
+// Send a response. Status and headers are set ONCE, here.
+function send(res, status, body, type = &#x27;text/plain&#x27;) {
+  res.writeHead(status, { &#x27;Content-Type&#x27;: type });
+  res.end(body);
+}
+
+const server = http.createServer(async (req, res) =&gt; {
+  try {
+    if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/&#x27;) {
+      send(res, 200, &#x27;Welcome&#x27;);
+    } else if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/time&#x27;) {
+      send(res, 200, JSON.stringify({ time: new Date().toISOString() }), &#x27;application/json&#x27;);
+    } else if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/data&#x27;) {
+      // Bonus: read a JSON file with fs and return it
+      const json = await fsp.readFile(DATA_FILE, &#x27;utf8&#x27;);
+      send(res, 200, json, &#x27;application/json&#x27;);
+    } else {
+      send(res, 404, &#x27;Not Found&#x27;);
+    }
+  } catch (err) {
+    console.error(err);
+    send(res, 500, &#x27;Internal Server Error&#x27;);   // never let a handler crash the process
+  }
+});
+
+server.listen(PORT, () =&gt; {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+</code></pre>
+  <h2>package.json</h2>
+<pre><code>{
+  &quot;name&quot;: &quot;node-lab&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;Week 14 Friday lab: a simple Node.js HTTP server&quot;,
+  &quot;main&quot;: &quot;server.js&quot;,
+  &quot;scripts&quot;: {
+    &quot;start&quot;: &quot;node server.js&quot;,
+    &quot;dev&quot;: &quot;node --watch server.js&quot;
+  },
+  &quot;license&quot;: &quot;ISC&quot;,
+  &quot;dependencies&quot;: {
+    &quot;dotenv&quot;: &quot;^16.4.5&quot;
+  }
+}
+</code></pre>
+  <h2>.env and .env.example</h2>
+<pre><code>PORT=3000</code></pre>
+  <p>Add <code>.env</code> to <code>.gitignore</code> and commit only <code>.env.example</code>.</p>
+  <h2>Why it doesn't crash</h2>
+  <p>The status and headers are set once per response in <code>send()</code>, so there is no <code>ERR_HTTP_HEADERS_SENT</code>. Errors inside the handler (for example a missing <code>data.json</code>) are caught and answered with a 500 instead of stopping the process.</p>
+
+</main>
+</body>
+</html>
